@@ -1,4 +1,4 @@
-name: NVTools CI
+name: NVLib CI
 run-name: ${{ github.actor }} is pushing new code
 
 on:
@@ -48,3 +48,38 @@ jobs:
 
       - name: Check the install
         run: cmake --install build/${{ matrix.preset }} --prefix install/${{ matrix.preset }}
+
+  consumers:
+    name: Consumers (${{ matrix.linkage }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        linkage: [static, shared]
+    env:
+      CXX: g++-14
+      SHARED: ${{ matrix.linkage == 'shared' && 'ON' || 'OFF' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Install NVLib
+        run: |
+          cmake -S . -B build/package -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=$SHARED -DNVLIB_BUILD_TESTS=OFF -DNVLIB_BUILD_EXAMPLES=OFF
+          cmake --build build/package
+          cmake --install build/package --prefix "$PWD/install"
+
+      - name: find_package(NVLib COMPONENTS String)
+        run: |
+          cmake -S tests/FindPackage -B build/consumer-find -G Ninja -DCMAKE_PREFIX_PATH="$PWD/install"
+          cmake --build build/consumer-find
+          build/consumer-find/NVLibConsumer
+
+      - name: FetchContent
+        run: |
+          cmake -S tests/FetchContent -B build/consumer-fetch -G Ninja -DBUILD_SHARED_LIBS=$SHARED -DFETCHCONTENT_SOURCE_DIR_NVLIB="$PWD"
+          cmake --build build/consumer-fetch
+          build/consumer-fetch/NVLibConsumer

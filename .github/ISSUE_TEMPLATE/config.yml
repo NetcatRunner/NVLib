@@ -2,5 +2,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: 🔒 Report a security vulnerability
-    url: https://github.com/NetcatRunner/NVTools/security/advisories/new
+    url: https://github.com/NetcatRunner/NVLib/security/advisories/new
     about: Privately, as SECURITY.md explains. Never in a public issue.

@@ -64,7 +64,7 @@ IncludeIsMainRegex: '(Tests|Example)?$'
 IncludeCategories:
   - Regex: '^"'
     Priority: 1
-  - Regex: '^<NVTools/'
+  - Regex: '^<NVLib/'
     Priority: 2
   - Regex: '^<.*[./]'
     Priority: 3

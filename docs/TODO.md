@@ -11,7 +11,7 @@
 - inspirée de `RSEngine/Core/Reflect.hpp`, mais générique : rien de propre au moteur (pas d'`EntityId`, d'`AssetHandle` ni de `Vec3` en dur);
 - décrire une struct et ses champs (nom, type, accès), un enum et ses valeurs (nom ↔ valeur);
 - un `TypeId` stable entre deux exécutions (le hash du nom calculé à la compilation, avec Hash), puisque la RTTI est interdite;
-- la déclaration par macro (`NVTOOLS_REFLECT`, `NVTOOLS_FIELD`) ou par une fonction trouvée par ADL, puis la réflexion statique de C++26 (P2996) quand GCC l'aura;
+- la déclaration par macro (`NVLIB_REFLECT`, `NVLIB_FIELD`) ou par une fonction trouvée par ADL, puis la réflexion statique de C++26 (P2996) quand GCC l'aura;
 - des types de base extensibles : chaque projet enregistre les siens (`Maths::Vector`, ses handles, ses identifiants d'entité);
 - des attributs : bornes, infobulle, drapeaux (caché, lecture seule, non sérialisé, redémarrage requis), plus des attributs propres au projet;
 - un parcours à la compilation (`forEachField`, sans coût) et à l'exécution (`TypeInfo`, `FieldInfo`);

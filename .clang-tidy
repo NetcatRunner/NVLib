@@ -36,7 +36,7 @@ CheckOptions:
   bugprone-exception-escape.IgnoredExceptions: 'bad_alloc,length_error,format_error'
   bugprone-unused-return-value.AllowCastToVoid: true
   cppcoreguidelines-avoid-do-while.IgnoreMacros: true
-  cppcoreguidelines-macro-usage.AllowedRegexp: '^NVTOOLS_'
+  cppcoreguidelines-macro-usage.AllowedRegexp: '^NVLIB_'
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
   cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted: true
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true

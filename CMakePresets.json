@@ -12,7 +12,7 @@
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
         "VCPKG_MANIFEST_FEATURES": "tests",
-        "NVTOOLS_WERROR": "ON"
+        "NVLIB_WERROR": "ON"
       }
     },
     {
@@ -35,7 +35,7 @@
     {
       "name": "shared",
       "displayName": "Shared (Debug)",
-      "description": "Shared library: a public function without NVTOOLS_API fails the link.",
+      "description": "Shared library: a public function without its NVLIB_<MODULE>_API fails the link.",
       "inherits": "debug",
       "cacheVariables": { "BUILD_SHARED_LIBS": "ON" }
     },
@@ -46,8 +46,8 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "NVTOOLS_SANITIZE_ADDRESS": "ON",
-        "NVTOOLS_SANITIZE_UNDEFINED": "ON"
+        "NVLIB_SANITIZE_ADDRESS": "ON",
+        "NVLIB_SANITIZE_UNDEFINED": "ON"
       }
     },
     {
@@ -57,7 +57,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "NVTOOLS_SANITIZE_THREAD": "ON"
+        "NVLIB_SANITIZE_THREAD": "ON"
       },
       "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     }

@@ -1,0 +1,8 @@
+/// @file
+/// @brief Every module of NVLib in one include, for a client that links NVLib::NVLib.
+#pragma once
+
+#include <NVLib/Core/Core.hpp>
+#include <NVLib/Hash/Hash.hpp>
+#include <NVLib/Maths/Maths.hpp>
+#include <NVLib/String/String.hpp>

@@ -1,11 +1,11 @@
 name: ✨ Feature request
-description: A new function, class or module for NVTools
+description: A new function, class or module for NVLib
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the idea! The [milestones](https://github.com/NetcatRunner/NVTools/milestones) show what is already planned.
+        Thanks for the idea! The [milestones](https://github.com/NetcatRunner/NVLib/milestones) show what is already planned.
         Decide the behaviour here, before the code: the edge cases are the hard part.
 
   - type: dropdown
@@ -21,7 +21,8 @@ body:
         - system
         - string
         - maths
-        - core (Version, Export, NVTools.hpp)
+        - hash
+        - core (Version, the module every module depends on)
         - A new module
     validations:
       required: true
@@ -30,7 +31,7 @@ body:
     id: need
     attributes:
       label: Need
-      description: What you are trying to do, and why NVTools does not let you do it today.
+      description: What you are trying to do, and why NVLib does not let you do it today.
       placeholder: Split a string on a separator without copying the pieces.
     validations:
       required: true
@@ -42,8 +43,8 @@ body:
       description: The header and the declarations. Paste only the code, it is shown as C++.
       render: cpp
       placeholder: |
-        // <NVTools/String/Split.hpp>
-        [[nodiscard]] NVTOOLS_API std::vector<std::string_view> split(std::string_view text, std::string_view separator);
+        // <NVLib/String/Split.hpp>
+        [[nodiscard]] NVLIB_STRING_API std::vector<std::string_view> split(std::string_view text, std::string_view separator);
     validations:
       required: true
 
@@ -68,8 +69,8 @@ body:
         - [ ] `example(...)` returns `...`
         - [ ] Edge cases above are tested
         - [ ] `///` documentation on every public declaration
-        - [ ] Non-inline functions are marked `NVTOOLS_API`
-        - [ ] Unit tests in `tests/Unit/<Module>/`
+        - [ ] Non-inline functions are marked `NVLIB_<MODULE>_API`
+        - [ ] Unit tests in `modules/<Module>/tests/`
         - [ ] `CHANGELOG.md` entry under `[Unreleased]`
     validations:
       required: true
