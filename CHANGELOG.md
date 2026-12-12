@@ -7,6 +7,10 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
+NVTools becomes NVLib, a library of modules: Core, Hash, String and Maths, each a library of its own that a project links and builds alone.
+
 ### Changed
 
 - **Breaking:** NVTools is renamed NVLib: the namespace `NVTools` becomes `NVLib`, the headers `<NVTools/…>` become `<NVLib/…>`, the macros and CMake options `NVTOOLS_…` become `NVLIB_…`, and the CMake package and the repository are `NVLib` (`NetcatRunner/NVLib`).
@@ -78,7 +82,8 @@ The first release: the String module.
 - Static or shared build (`BUILD_SHARED_LIBS`), install rules and the `find_package(NVTools)` CMake package.
 - CMake presets (`debug`, `release`, `shared`, `asan`, `tsan`), GoogleTest unit tests and the GitHub CI.
 
-[Unreleased]: https://github.com/NetcatRunner/NVLib/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/NetcatRunner/NVLib/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/NetcatRunner/NVLib/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/NetcatRunner/NVLib/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/NetcatRunner/NVLib/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/NetcatRunner/NVLib/releases/tag/v0.1.0
