@@ -13,7 +13,7 @@ int main()
 {
     namespace Str = NVLib::String;
 
-    std::println("{}", NVLib::buildDescription());   // NVLib 0.3.0 (GCC, Debug)
+    std::println("{}", NVLib::buildDescription());   // NVLib 0.4.0 (GCC, Debug)
 
     const std::vector<std::string> words = {"alpha", "beta", "gamma"};
     std::println("{}", Str::join(words, ", "));        // alpha, beta, gamma
