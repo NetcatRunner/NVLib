@@ -1,11 +1,27 @@
 # Changelog
 
-All notable changes to NVTools are documented in this file.
+All notable changes to NVLib (named NVTools until 0.3.0) are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+
+- **Breaking:** NVTools is renamed NVLib: the namespace `NVTools` becomes `NVLib`, the headers `<NVTools/…>` become `<NVLib/…>`, the macros and CMake options `NVTOOLS_…` become `NVLIB_…`, and the CMake package and the repository are `NVLib` (`NetcatRunner/NVLib`).
+- **Breaking:** NVLib is split into modules, each a library of its own with its CMake target: `NVLib::Core` (the version), `NVLib::Hash` (header-only), `NVLib::String` and `NVLib::Maths`; a module brings its dependencies with it (`NVLib::String` links `NVLib::Hash` and `NVLib::Core`), and `NVLib::NVLib` links every module. The libraries are `libNVLibCore`, `libNVLibString` and `libNVLibMaths`, instead of `libNVTools`.
+- **Breaking:** the headers move with their module: `<NVTools/Version.hpp>` is `<NVLib/Core/Version.hpp>`, `<NVTools/NVTools.hpp>` is `<NVLib/NVLib.hpp>`, and `<NVTools/String/Hash.hpp>` is `<NVLib/Hash/Fnv1a.hpp>`; `<NVLib/String/String.hpp>` no longer includes the hash.
+- **Breaking:** `NVTools::String::hash()` and the `_hash` literal of `NVTools::String::Literals` are `NVLib::Hash::fnv1a()` and the `_hash` literal of `NVLib::Hash::Literals`, in the Hash module; the values are unchanged.
+- **Breaking:** one export macro per compiled module, `NVLIB_CORE_API`, `NVLIB_STRING_API` and `NVLIB_MATHS_API`, in the generated `<NVLib/<Module>/Export.hpp>`, instead of `NVTOOLS_API` and `<NVTools/Export.hpp>`.
+- Before 1.0, the soname of a shared library carries the minor version (`libNVLibString.so.0.4`, instead of `libNVTools.so.0`) and `find_package(NVLib 0.4)` accepts 0.4.x only (`SameMinorVersion`, instead of `SameMajorVersion`), since a minor version may break the API and the ABI.
+
+### Added
+
+- The Hash module: `<NVLib/Hash/Hash.hpp>`, the target `NVLib::Hash`, and `NVLib::Hash::fnv1a()`, the 64-bit FNV-1a hash of a string.
+- Components of the CMake package, one per module: `find_package(NVLib CONFIG REQUIRED COMPONENTS String)` loads String with its dependencies; a component that is not installed fails the call, which names it and the installation; without components, every installed module and `NVLib::NVLib` are loaded.
+- The header of each module, `<NVLib/<Module>/<Module>.hpp>`, and `<NVLib/NVLib.hpp>`, which includes every module.
+- A `README.md` per module: its role, target, dependencies, headers and an example.
 
 ## [0.3.0] - 2026-12-09
 
@@ -62,7 +78,7 @@ The first release: the String module.
 - Static or shared build (`BUILD_SHARED_LIBS`), install rules and the `find_package(NVTools)` CMake package.
 - CMake presets (`debug`, `release`, `shared`, `asan`, `tsan`), GoogleTest unit tests and the GitHub CI.
 
-[Unreleased]: https://github.com/NetcatRunner/NVTools/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/NetcatRunner/NVTools/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/NetcatRunner/NVTools/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/NetcatRunner/NVTools/releases/tag/v0.1.0
+[Unreleased]: https://github.com/NetcatRunner/NVLib/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/NetcatRunner/NVLib/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/NetcatRunner/NVLib/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/NetcatRunner/NVLib/releases/tag/v0.1.0

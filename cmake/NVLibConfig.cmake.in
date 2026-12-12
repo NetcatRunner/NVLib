@@ -1,0 +1,15 @@
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/NVLibTargets.cmake")
+
+# find_package(NVLib COMPONENTS String Maths): a component is found when its module is installed.
+foreach(_nvlib_component IN LISTS NVLib_FIND_COMPONENTS)
+    if(TARGET NVLib::${_nvlib_component})
+        set(NVLib_${_nvlib_component}_FOUND TRUE)
+    else()
+        set(NVLib_${_nvlib_component}_FOUND FALSE)
+        string(APPEND NVLib_NOT_FOUND_MESSAGE "the component ${_nvlib_component} is not installed in ${PACKAGE_PREFIX_DIR}. ")
+    endif()
+endforeach()
+
+check_required_components(NVLib)

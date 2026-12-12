@@ -34,7 +34,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: NVTools version
+      label: NVLib version
       description: A release or a commit.
       placeholder: v0.1.0
     validations:
@@ -64,7 +64,7 @@ body:
     id: build
     attributes:
       label: Build
-      description: The CMake preset, or the build type and whether NVTools is static or shared.
+      description: The CMake preset, or the build type and whether NVLib is static or shared.
       placeholder: debug preset / Release, shared
 
   - type: textarea

@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(NVTools
+project(NVLib
     VERSION 0.3.0
-    DESCRIPTION "Versatile C++23 utility library"
-    HOMEPAGE_URL "https://github.com/NetcatRunner/NVTools"
+    DESCRIPTION "Versatile C++23 library, in modules"
+    HOMEPAGE_URL "https://github.com/NetcatRunner/NVLib"
     LANGUAGES CXX
 )
 
@@ -11,20 +11,16 @@ include(GNUInstallDirs)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
-include(NVToolsOptions)
-include(NVToolsFlags)
+include(NVLibOptions)
+include(NVLibFlags)
+include(NVLibModule)
 
-add_subdirectory(src)
-
-if(NVTOOLS_BUILD_TESTS)
+if(NVLIB_BUILD_TESTS)
     enable_testing()
-    add_subdirectory(tests)
 endif()
 
-if(NVTOOLS_BUILD_EXAMPLES)
-    add_subdirectory(examples)
-endif()
+add_subdirectory(modules)
 
-if(NVTOOLS_INSTALL)
-    include(NVToolsInstall)
+if(NVLIB_INSTALL)
+    include(NVLibInstall)
 endif()

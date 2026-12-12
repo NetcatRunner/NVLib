@@ -23,6 +23,6 @@ Closes #
 - [ ] Tests added or updated
 - [ ] The CI is green
 - [ ] The issue is linked above
-- [ ] Public functions are documented (`///`), and the non-inline ones marked `NVTOOLS_API`
+- [ ] Public functions are documented (`///`), and the non-inline ones marked `NVLIB_<MODULE>_API`
 - [ ] The docs say what changed (`CHANGELOG.md`, README, CONTRIBUTING.md), if something did
 - [ ] Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat(string): add split()`)

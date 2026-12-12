@@ -1,10 +1,10 @@
 # Contributing
 
-Thanks for helping to improve NVTools! Bug reports, ideas and pull requests are all welcome.
+Thanks for helping to improve NVLib! Bug reports, ideas and pull requests are all welcome.
 
 ## Report a bug or suggest a feature
 
-Open an [issue](https://github.com/NetcatRunner/NVTools/issues) from one of the templates: it asks for the steps to reproduce the problem, your compiler and your operating system. A security problem goes through [SECURITY.md](SECURITY.md) instead.
+Open an [issue](https://github.com/NetcatRunner/NVLib/issues) from one of the templates: it asks for the steps to reproduce the problem, your compiler and your operating system. A security problem goes through [SECURITY.md](SECURITY.md) instead.
 
 ## Build and test
 
@@ -18,22 +18,28 @@ cmake --workflow --preset debug   # configure, build and test
 |---|---|
 | `debug` | Daily work: develop, step through, test |
 | `release` | What ships: optimized, link-time optimization |
-| `shared` | The shared library: a public function without `NVTOOLS_API` fails the link |
+| `shared` | The shared libraries: a public function without its `NVLIB_<MODULE>_API` fails the link |
 | `asan` | AddressSanitizer and UndefinedBehaviorSanitizer |
 | `tsan` | ThreadSanitizer (Linux and macOS) |
 
-The CI runs `debug`, `release`, `shared` and `asan` on every push and pull request. In VS Code, pick a preset with **CMake: Select Configure Preset**.
+The CI runs `debug`, `release`, `shared` and `asan` on every push and pull request; it also builds a client project with `find_package` and with FetchContent. In VS Code, pick a preset with **CMake: Select Configure Preset**.
 
-Tests use [GoogleTest](https://google.github.io/googletest/), one `<Name>Tests.cpp` file per header, listed in the `CMakeLists.txt` of its folder:
+To work on one module, build its tests, which builds only the module and its dependencies, and run them by their label:
+
+```bash
+cmake --build --preset debug --target NVLibStringTests && ctest --preset debug -L String
+```
+
+Tests use [GoogleTest](https://google.github.io/googletest/), one `<Name>Tests.cpp` file per header in the `tests/` folder of its module, listed in the module's `CMakeLists.txt`; the suite is `<Module><Name>Tests`:
 
 ```cpp
-#include <NVTools/String/Join.hpp>
+#include <NVLib/String/Join.hpp>
 
 #include <gtest/gtest.h>
 
-TEST(JoinTests, JoinsWithSeparator)
+TEST(StringJoinTests, JoinsWithSeparator)
 {
-    EXPECT_EQ(NVTools::String::join({"a", "b"}, "-"), "a-b");
+    EXPECT_EQ(NVLib::String::join({"a", "b"}, "-"), "a-b");
 }
 ```
 
@@ -41,21 +47,27 @@ TEST(JoinTests, JoinsWithSeparator)
 
 | Path | Contents |
 |---|---|
-| `include/NVTools/` | Public headers, one folder per module |
-| `src/` | Implementation, one folder per module |
-| `tests/Unit/` | Unit tests, one folder per module |
-| `examples/` | Small programs, one folder per module |
-| `cmake/` | CMake modules: options, flags, install, generated version header |
+| `modules/<Module>/include/NVLib/<Module>/` | The public headers of a module, with its header `<Module>.hpp` that includes them all |
+| `modules/<Module>/src/` | Its implementation: a module without sources is header-only |
+| `modules/<Module>/tests/` | Its unit tests: the executable `NVLib<Module>Tests`, label `<Module>` |
+| `modules/<Module>/examples/` | Its examples: one executable `NVLib<Module><Name>` per file |
+| `modules/<Module>/CMakeLists.txt` | Plain CMake: the library `NVLib_<Module>` (alias `NVLib::<Module>`), its headers and the modules it links |
+| `modules/<Module>/{src,tests,examples}/CMakeLists.txt` | The files of each folder, listed: its sources, its test executable, its examples |
+| `modules/CMakeLists.txt` | The modules in dependency order, and `NVLib::NVLib` with its header `modules/include/NVLib/NVLib.hpp` |
+| `cmake/` | CMake modules: options, flags, `nvlib_set_module_defaults()`, install and package |
+| `tests/FindPackage/`, `tests/FetchContent/` | Two client projects, built by the CI: one finds the installed package, one fetches NVLib with FetchContent |
 
-A new module `Foo` gets the same folder `Foo/` in `include/NVTools/`, `src/`, `tests/Unit/` and `examples/`, each with its `CMakeLists.txt`, and its header `Foo.hpp` is included by `NVTools.hpp`.
+A module links the modules it uses with `target_link_libraries()`, `NVLib::Core` always: it sees only their headers, so including the header of a module it does not link does not compile. It may use only the modules added before it in `modules/CMakeLists.txt`, so no dependency cycle is possible.
+
+A new module `Foo` gets the folder `modules/Foo/` with its `CMakeLists.txt` files (copy a module of the same kind: `Hash` is header-only, `String` is compiled) and its `README.md`, its `add_subdirectory()` in `modules/CMakeLists.txt` after the modules it uses, its target in `NVLib::NVLib` (same file), its target and its headers in `cmake/NVLibInstall.cmake`, its header in `modules/include/NVLib/NVLib.hpp`, and its line in the module table of the README.
 
 ## Code style
 
 - C++23 without warnings: the presets build with `-Wall -Wextra -Wpedantic -Wconversion -Werror`, and the code passes [`.clang-tidy`](.clang-tidy).
 - Format with [`.clang-format`](.clang-format) before committing: `clang-format -i <files>`.
-- Folders, files and types in `PascalCase`, functions and variables in `camelCase`, constants start with `k` (`kMaxSize`), private members start with `_`, macros are `NVTOOLS_UPPER_CASE`.
-- Include public headers with angle brackets: `#include <NVTools/String/Join.hpp>`.
-- Mark every non-inline public function with `NVTOOLS_API`, and its result with `[[nodiscard]]` when ignoring it is a bug.
+- Folders, files and types in `PascalCase`, functions and variables in `camelCase`, constants start with `k` (`kMaxSize`), private members start with `_`, macros are `NVLIB_UPPER_CASE`.
+- Include public headers with angle brackets: `#include <NVLib/String/Join.hpp>`.
+- Mark every non-inline public function with its module's macro, `NVLIB_<MODULE>_API` from `<NVLib/<Module>/Export.hpp>`, and its result with `[[nodiscard]]` when ignoring it is a bug.
 - Report expected failures with `std::optional`, `std::expected` or `bool` instead of exceptions, and use `assert` for programming errors.
 - Prefer simple, readable code over clever optimizations.
 - Document public functions and classes with a short `///` comment, like the existing headers.

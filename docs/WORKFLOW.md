@@ -1,6 +1,6 @@
-# Workflow de NVTools : de la première issue à la v1.0
+# Workflow de NVLib : de la première issue à la v1.0
 
-Ce guide décrit comment NVTools est développé, du choix d'une tâche jusqu'à la publication d'une version.
+Ce guide décrit comment NVLib est développé, du choix d'une tâche jusqu'à la publication d'une version.
 Il suit les pratiques des bibliothèques C++ open source (fmt, spdlog, Catch2…), simplifiées pour un projet tenu par une ou deux personnes.
 
 ---
@@ -16,7 +16,7 @@ Il suit les pratiques des bibliothèques C++ open source (fmt, spdlog, Catch2…
 | **Branche** | L'endroit où l'on code une issue, sans toucher à `main` | `feat/string/split` |
 | **Pull request (PR)** | La demande d'intégrer la branche dans `main`, vérifiée par la CI | « feat(string): add split() » |
 | **Tag** | Une étiquette fixe sur un commit de `main` : « ce commit est la version X » | `v0.2.0` |
-| **Release** | La page GitHub publiée à partir d'un tag, avec les notes de version | « NVTools 0.2.0 » |
+| **Release** | La page GitHub publiée à partir d'un tag, avec les notes de version | « NVLib 0.2.0 » |
 
 Ils s'enchaînent toujours dans le même ordre :
 
@@ -64,7 +64,7 @@ Chaque version `0.x` apporte un thème cohérent. Par exemple :
 **Ne crée que les 2 ou 3 prochains milestones.** Le reste de la roadmap peut rester une liste d'issues sans milestone.
 
 ```bash
-gh api repos/NetcatRunner/NVTools/milestones \
+gh api repos/NetcatRunner/NVLib/milestones \
   -f title="v0.1.0" \
   -f description="String module (join, split, trim, case) + first release" \
   -f due_on="2026-12-31T23:59:59Z"
@@ -125,9 +125,9 @@ Le nom suit le format **`<type>/<module>/<sujet>`**, tout en minuscules, avec de
 
 | `<module>` | Ce qu'il couvre |
 |---|---|
-| `string`, `maths`, … | Un module de la lib : `include/NVTools/<Module>/`, `src/<Module>/`, ses tests et ses exemples |
-| `core` | Ce qui est commun à toute la lib : `Version`, `Export.hpp`, `NVTools.hpp` |
-| `cmake` | `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `vcpkg.json` |
+| `string`, `maths`, `hash`, … | Un module de la lib : son dossier `modules/<Module>/` (headers, sources, tests, exemples, `CMakeLists.txt`, `README.md`) |
+| `core` | Le module Core (`Version`), dont dépend chaque module |
+| `cmake` | Le `CMakeLists.txt` racine, `modules/CMakeLists.txt` (la liste des modules), `cmake/`, `CMakePresets.json`, `vcpkg.json` |
 | `github` | `.github/` : CI, templates, Dependabot |
 | `repo` | Docs et fichiers à la racine : README, CONTRIBUTING, `docs/`, `.clang-*` |
 | `release` | Les PR de release uniquement |
@@ -154,7 +154,7 @@ git switch -c feat/string/split
 
 ### Étape 3 : coder
 
-- Le header va dans `include/NVTools/String/`, l'implémentation dans `src/String/`, les tests dans `tests/Unit/String/`, et un exemple dans `examples/String/` si c'est utile.
+- Le header va dans `modules/String/include/NVLib/String/`, l'implémentation dans `modules/String/src/`, les tests dans `modules/String/tests/`, et un exemple dans `modules/String/examples/`. Chaque nouveau fichier s'ajoute, dans l'ordre alphabétique, au `CMakeLists.txt` de son dossier : le header à `modules/String/CMakeLists.txt`, la source à `src/CMakeLists.txt`, le test à `tests/CMakeLists.txt`, l'exemple à `examples/CMakeLists.txt`.
 - Commite aussi souvent que tu veux : ces commits seront fusionnés en un seul au merge. Ils peuvent donc être des étapes (`wip`, `add tests`…).
 - Ajoute la ligne dans le CHANGELOG :
   ```markdown
@@ -162,7 +162,7 @@ git switch -c feat/string/split
 
   ### Added
 
-  - `NVTools::String::split()`: splits a string on a separator, without copies.
+  - `NVLib::String::split()`: splits a string on a separator, without copies.
   ```
   Les catégories de *Keep a Changelog* : `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 
@@ -170,7 +170,7 @@ git switch -c feat/string/split
 
 ```bash
 cmake --workflow --preset debug     # toujours
-cmake --workflow --preset shared    # si tu as ajouté une fonction publique (vérifie NVTOOLS_API)
+cmake --workflow --preset shared    # si tu as ajouté une fonction publique (vérifie NVLIB_<MODULE>_API)
 cmake --workflow --preset asan      # si tu manipules mémoire, pointeurs, indices
 ```
 
@@ -189,7 +189,7 @@ Ou plus simplement `gh pr create`, puis remplis le template.
 
 ### Étape 6 : CI et relecture
 
-1. Attends que les 4 jobs soient verts (`gh pr checks --watch`).
+1. Attends que tous les jobs soient verts (`gh pr checks --watch`) : les 4 `Build & Test (preset)` que le ruleset de `main` exige, puis `Consumers (static|shared)` (un projet client via `find_package` et FetchContent).
 2. **Relis ton propre diff sur GitHub** (onglet *Files changed*). On y repère des oublis qu'on ne voit pas dans l'éditeur : un debug resté en place, un fichier ajouté par erreur, une doc qui manque.
 3. Coche la checklist du template.
 
@@ -282,7 +282,7 @@ Le tag se pose sur le commit de release, **une fois qu'il est dans `main`** :
 ```bash
 git switch main && git pull --ff-only
 git log --oneline -1                     # doit afficher "chore(release): v0.1.0 (#NN)"
-git tag -a v0.1.0 -m "NVTools 0.1.0"
+git tag -a v0.1.0 -m "NVLib 0.1.0"
 git push origin v0.1.0
 ```
 
@@ -291,7 +291,7 @@ Utilise toujours un tag **annoté** (`-a`) : il garde l'auteur, la date et un me
 ### Étape 3 : la release GitHub
 
 ```bash
-gh release create v0.1.0 --title "NVTools 0.1.0" --generate-notes
+gh release create v0.1.0 --title "NVLib 0.1.0" --generate-notes
 ```
 
 `--generate-notes` liste les PR fusionnées depuis la version précédente. Ajoute en haut, dans l'interface GitHub, un résumé de deux ou trois lignes et un lien vers le CHANGELOG.
@@ -299,8 +299,8 @@ gh release create v0.1.0 --title "NVTools 0.1.0" --generate-notes
 ### Étape 4 : fermer le milestone et ouvrir le suivant
 
 ```bash
-gh api repos/NetcatRunner/NVTools/milestones --jq '.[] | "\(.number) \(.title)"'   # trouver son numéro
-gh api -X PATCH repos/NetcatRunner/NVTools/milestones/<numéro> -f state=closed
+gh api repos/NetcatRunner/NVLib/milestones --jq '.[] | "\(.number) \(.title)"'   # trouver son numéro
+gh api -X PATCH repos/NetcatRunner/NVLib/milestones/<numéro> -f state=closed
 ```
 
 Ensuite, crée le milestone suivant s'il n'existe pas encore.
@@ -327,9 +327,9 @@ Pour une bibliothèque, l'**ABI** compte aussi en build partagé. Changer la tai
 
 C'est un milestone comme les autres, mais ses issues portent sur la qualité, pas sur des fonctions :
 
-- [ ] **Revue de l'API, module par module :** noms cohérents, `[[nodiscard]]`, `noexcept`, `NVTOOLS_API`, pas de détail d'implémentation exposé.
+- [ ] **Revue de l'API, module par module :** noms cohérents, `[[nodiscard]]`, `noexcept`, `NVLIB_<MODULE>_API`, pas de détail d'implémentation exposé.
 - [ ] Chaque fonction publique a un commentaire `///` et au moins un test.
-- [ ] Un exemple par module dans `examples/`.
+- [ ] Des exemples dans chaque module, `modules/<Module>/examples/`, et son `README.md` à jour.
 - [ ] La CI couvre les plateformes annoncées dans le README (ajouter Clang, et Windows/MSVC si tu l'annonces).
 - [ ] Les fonctions qu'on regrette sont supprimées maintenant : après 1.0, ce sera trop tard.
 - [ ] README et CONTRIBUTING à jour, `SECURITY.md` qui dit « 1.0 and later: the latest release ».
@@ -340,9 +340,9 @@ Avant une version majeure, les pros publient des versions de test :
 
 ```bash
 # Après la PR de release (VERSION 1.0.0, CHANGELOG à jour), sur le commit de main :
-git tag -a v1.0.0-rc.1 -m "NVTools 1.0.0 release candidate 1"
+git tag -a v1.0.0-rc.1 -m "NVLib 1.0.0 release candidate 1"
 git push origin v1.0.0-rc.1
-gh release create v1.0.0-rc.1 --title "NVTools 1.0.0-rc.1" --prerelease --generate-notes
+gh release create v1.0.0-rc.1 --title "NVLib 1.0.0-rc.1" --prerelease --generate-notes
 ```
 
 - **Si un problème apparaît,** fais une PR de correction puis publie `v1.0.0-rc.2`.
@@ -386,8 +386,8 @@ gh pr merge --squash --delete-branch
 git switch main && git pull --ff-only
 
 # Publier (après la PR "chore(release): vX.Y.Z")
-git tag -a vX.Y.Z -m "NVTools X.Y.Z" && git push origin vX.Y.Z
-gh release create vX.Y.Z --title "NVTools X.Y.Z" --generate-notes
+git tag -a vX.Y.Z -m "NVLib X.Y.Z" && git push origin vX.Y.Z
+gh release create vX.Y.Z --title "NVLib X.Y.Z" --generate-notes
 
 # Voir où on en est
 gh issue list --milestone vX.Y.Z

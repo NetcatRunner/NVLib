@@ -28,8 +28,8 @@ body:
         - [ ] Pull request `chore(release): vX.Y.Z` squash-merged
 
         ### Publish
-        - [ ] Annotated tag on the release commit: `git tag -a vX.Y.Z -m "NVTools X.Y.Z"` and pushed
-        - [ ] GitHub release: `gh release create vX.Y.Z --title "NVTools X.Y.Z" --generate-notes`
+        - [ ] Annotated tag on the release commit: `git tag -a vX.Y.Z -m "NVLib X.Y.Z"` and pushed
+        - [ ] GitHub release: `gh release create vX.Y.Z --title "NVLib X.Y.Z" --generate-notes`
         - [ ] Milestone closed, the next one created
     validations:
       required: true
