@@ -7,6 +7,10 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The System module: `<NVLib/System/System.hpp>`, the target `NVLib::System`, and `NVLib::System::kOperatingSystem`, `kArchitecture` and `kIsPosix`: the operating system and the processor the code is compiled for, as constants for `if constexpr`, without a macro; Android, Apple's mobile systems and both Windows widths are told apart, and any other platform gives `Unknown`, never a compile error. `NVLib::System::toString()` names them (`"Linux"`, `"x86-64"`).
+
 ## [0.4.0] - 2026-12-12
 
 NVTools becomes NVLib, a library of modules: Core, Hash, String and Maths, each a library of its own that a project links and builds alone.

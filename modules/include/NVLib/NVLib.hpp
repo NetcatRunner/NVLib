@@ -6,3 +6,4 @@
 #include <NVLib/Hash/Hash.hpp>
 #include <NVLib/Maths/Maths.hpp>
 #include <NVLib/String/String.hpp>
+#include <NVLib/System/System.hpp>
