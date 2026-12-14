@@ -10,6 +10,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - The System module: `<NVLib/System/System.hpp>`, the target `NVLib::System`, and `NVLib::System::kOperatingSystem`, `kArchitecture` and `kIsPosix`: the operating system and the processor the code is compiled for, as constants for `if constexpr`, without a macro; Android, Apple's mobile systems and both Windows widths are told apart, and any other platform gives `Unknown`, never a compile error. `NVLib::System::toString()` names them (`"Linux"`, `"x86-64"`).
+- `NVLib::System::getEnv()`, `getEnvAs()`, `setEnv()`, `unsetEnv()` and `environment()`, in `<NVLib/System/Environment.hpp>`: the environment variables of the process, read as text or converted to a number or a `bool` (`getEnvAs<int>("PORT")`, through `NVLib::String::parseNumber()` and `parseBool()`), set, removed, and listed sorted by name; a variable set to an empty value is `""`, not `std::nullopt`, and an invalid name (empty, or holding `=` or `'\0'`) gives `std::nullopt` or `false`. Implemented on Linux; not thread-safe, like the C functions beneath. `NVLib::System` is now a compiled library, `libNVLibSystem`, and links `NVLib::String`.
 
 ## [0.4.0] - 2026-12-12
 

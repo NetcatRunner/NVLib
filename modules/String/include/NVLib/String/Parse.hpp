@@ -31,6 +31,7 @@ namespace NVLib::String {
     /// - Floating-point numbers are base 10 only, with an optional exponent (`1e-3`), and also accept `inf` and `nan`.
     /// - `constexpr` for integers: `static_assert(parseNumber<int>("42") == 42)`.
     template <Number T>
+    // NOLINTNEXTLINE(readability-magic-numbers): base 10 is the usual base, and a default argument cannot name a local constant
     [[nodiscard]] constexpr std::optional<T> parseNumber(std::string_view text, int base = 10) noexcept
     {
         constexpr int kMinBase = 2;

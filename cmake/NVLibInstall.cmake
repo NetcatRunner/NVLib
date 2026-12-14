@@ -17,6 +17,7 @@ install(DIRECTORY
     "${PROJECT_BINARY_DIR}/modules/Core/generated/"
     "${PROJECT_BINARY_DIR}/modules/Maths/generated/"
     "${PROJECT_BINARY_DIR}/modules/String/generated/"
+    "${PROJECT_BINARY_DIR}/modules/System/generated/"
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     FILES_MATCHING PATTERN "*.hpp"
 )
