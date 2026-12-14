@@ -4,6 +4,8 @@
 
 #include <NVLib/System/Environment.hpp>
 #include <NVLib/System/Platform.hpp>
+#include <NVLib/System/Temporary.hpp>
 
 /// @namespace NVLib::System
-/// System helpers: the platform of the build (operating system, processor) and the environment variables.
+/// System helpers: the platform of the build (operating system, processor), the environment variables, and temporary
+/// directories and files.
