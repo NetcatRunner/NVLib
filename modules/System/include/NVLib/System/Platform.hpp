@@ -1,5 +1,5 @@
 /// @file
-/// @brief System::kOperatingSystem and System::kArchitecture, the platform the code is compiled for, without a macro.
+/// @brief The operating system and the processor the code is compiled for.
 #pragma once
 
 #if defined(__APPLE__)
@@ -11,20 +11,20 @@
 
 namespace NVLib::System {
 
-    /// An operating system; kOperatingSystem is the one the code is compiled for.
+    /// An operating system.
     enum class OperatingSystem : std::uint8_t {
-        Unknown,   ///< Any other system: the code still compiles.
+        Unknown,   ///< Any other system.
         Linux,     ///< Linux, except Android.
-        Android,   ///< Android, although it also defines `__linux__`.
-        Windows,   ///< Windows, 32-bit or 64-bit.
+        Android,   ///< Android.
+        Windows,   ///< Windows, 32 or 64 bits.
         MacOS,     ///< macOS.
-        IOS,       ///< iOS, and Apple's other mobile systems (iPadOS, tvOS, watchOS, visionOS), although they also define `__APPLE__`.
+        IOS,       ///< iOS and Apple's other mobile systems (iPadOS, tvOS, watchOS, visionOS).
         FreeBSD,   ///< FreeBSD.
     };
 
-    /// A processor architecture; kArchitecture is the one the code is compiled for.
+    /// A processor architecture.
     enum class Architecture : std::uint8_t {
-        Unknown,   ///< Any other processor: the code still compiles.
+        Unknown,   ///< Any other processor.
         X86,       ///< 32-bit x86.
         X64,       ///< 64-bit x86: x86-64, AMD64.
         Arm,       ///< 32-bit ARM.
@@ -34,11 +34,7 @@ namespace NVLib::System {
 
     namespace detail {
 
-        // The predefined macros, read in the order that avoids their traps: Android before Linux, Apple's mobile systems
-        // before macOS, `_WIN32` for both Windows widths; then the GCC/Clang and the MSVC names of each processor. The
-        // library's own .cpp files keep their #if to themselves: no NVLIB_OS_* macro is public.
-
-        /// The operating system the compiler targets.
+        // Android before Linux and iOS before macOS: Android also defines __linux__, iOS also __APPLE__.
         [[nodiscard]] consteval OperatingSystem compiledOperatingSystem() noexcept
         {
 #if defined(__ANDROID__)
@@ -58,7 +54,6 @@ namespace NVLib::System {
 #endif
         }
 
-        /// The processor architecture the compiler targets.
         [[nodiscard]] consteval Architecture compiledArchitecture() noexcept
         {
 #if defined(__x86_64__) || defined(_M_X64)
@@ -78,18 +73,17 @@ namespace NVLib::System {
     }
 
     /// @name The platform at compile time
-    /// The target of the build, not the machine it runs on: a 32-bit build running on 64-bit Windows says
-    /// `Architecture::X86`. Constants, for portable code without `#if`:
-    /// `if constexpr (System::kOperatingSystem == System::OperatingSystem::Windows)`.
+    /// The target of the build, not the machine it runs on: `if constexpr (kOperatingSystem == OperatingSystem::Windows)`
+    /// replaces an `#if`.
     /// @{
 
-    /// The operating system the code is compiled for; `OperatingSystem::Unknown` on any other, never a compile error.
+    /// The operating system of the build, or `OperatingSystem::Unknown`.
     inline constexpr OperatingSystem kOperatingSystem = detail::compiledOperatingSystem();
 
-    /// The processor architecture the code is compiled for; `Architecture::Unknown` on any other, never a compile error.
+    /// The processor of the build, or `Architecture::Unknown`.
     inline constexpr Architecture kArchitecture = detail::compiledArchitecture();
 
-    /// Whether kOperatingSystem is a POSIX system: Linux, Android, macOS, iOS or FreeBSD.
+    /// Whether kOperatingSystem is POSIX: Linux, Android, macOS, iOS or FreeBSD.
     inline constexpr bool kIsPosix = kOperatingSystem == OperatingSystem::Linux || kOperatingSystem == OperatingSystem::Android
                                   || kOperatingSystem == OperatingSystem::MacOS || kOperatingSystem == OperatingSystem::IOS
                                   || kOperatingSystem == OperatingSystem::FreeBSD;
@@ -99,8 +93,7 @@ namespace NVLib::System {
     /// @name Names
     /// @{
 
-    /// The name of `system`: "Linux", "Android", "Windows", "macOS", "iOS", "FreeBSD"; "unknown" for
-    /// `OperatingSystem::Unknown` and for a value outside the enumeration (from a cast).
+    /// The name of `system` (`"Linux"`, `"macOS"`…), or `"unknown"`, also for a value outside the enumeration.
     [[nodiscard]] constexpr std::string_view toString(OperatingSystem system) noexcept
     {
         using enum OperatingSystem;
@@ -116,8 +109,7 @@ namespace NVLib::System {
         return "unknown";
     }
 
-    /// The name of `architecture`: "x86", "x86-64", "arm", "arm64", "riscv64"; "unknown" for `Architecture::Unknown`
-    /// and for a value outside the enumeration (from a cast).
+    /// The name of `architecture` (`"x86-64"`, `"arm64"`…), or `"unknown"`, also for a value outside the enumeration.
     [[nodiscard]] constexpr std::string_view toString(Architecture architecture) noexcept
     {
         using enum Architecture;

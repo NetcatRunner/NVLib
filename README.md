@@ -48,7 +48,7 @@ Born from the need to stop rewriting the same boilerplate code across different 
 | #️⃣ [Hash](modules/Hash/README.md) | `NVLib::Hash` | Core | Compile-time and run-time FNV-1a hashing, the `_hash` literal to `switch` on strings; header-only |
 | 🔤 [String](modules/String/README.md) | `NVLib::String` | Core, Hash | ASCII character checks and case conversion, case-insensitive search and comparison, parse numbers and booleans, join strings and numbers, split on delimiters (views, strings or quote-aware), trim whitespace or any characters, replace substrings |
 | 🧮 [Maths](modules/Maths/README.md) | `NVLib::Maths` | Core | Mathematical constants, approximate comparison, scalar helpers, angles, checked and saturating integer arithmetic, integer functions, statistics, fixed-size vectors and matrices, 2D and 3D transforms and projections, quaternions, axis-aligned boxes, easing curves, a reproducible random number generator, `std::format` support |
-| 🖥️ [System](modules/System/README.md) | `NVLib::System` | Core | The operating system and the processor the code is compiled for, as constants for `if constexpr`, without a macro |
+| 🖥️ [System](modules/System/README.md) | `NVLib::System` | Core, String | Operating system and processor of the build, environment variables |
 | 📦 All | `NVLib::NVLib` | every module | Links every module; `<NVLib/NVLib.hpp>` includes them all |
 
 A module brings its dependencies with it: linking `NVLib::String` also links `NVLib::Hash` and `NVLib::Core`. Include one header (`<NVLib/String/Split.hpp>`), a module's header (`<NVLib/String/String.hpp>`), or `<NVLib/NVLib.hpp>` for everything.
