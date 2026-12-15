@@ -32,7 +32,7 @@ Hash, String and Maths, Unit makes the first complete, stable NVLib; `1.0.0` fre
 
 | Version | Module | Milestone |
 |---|---|---|
-| 0.5.0 | System | `NVLib v0.5.0` |
+| 0.5.0 | System, FileSystem | `NVLib v0.5.0` |
 | 0.6.0 | Parser | `NVLib v0.6.0` |
 | 0.7.0 | Log | `NVLib v0.7.0` |
 | 0.8.0 | Crypto | `NVLib v0.8.0` |
@@ -41,15 +41,12 @@ Hash, String and Maths, Unit makes the first complete, stable NVLib; `1.0.0` fre
 
 ### System (0.5.0)
 
-Environment variables, files (atomic, temporary, memory-mapped), application paths, CPU, memory, host and terminal
-information. Linux first, implemented and tested by the CI; on another system the functions compile and report
-`std::errc::function_not_supported` or `std::nullopt` until that system gets its CI job.
+Environment variables, application paths, CPU, memory, host and terminal information. Linux first, implemented and
+tested by the CI; on another system the functions compile and report `std::errc::function_not_supported` or
+`std::nullopt` until that system gets its CI job.
 
 - `kOperatingSystem`, `kArchitecture`: the platform at compile time (`Platform.hpp`, header-only)
 - `getEnv()`, `setEnv()`, `unsetEnv()`, `environment()` (`Environment.hpp`)
-- `TemporaryDirectory`, `TemporaryFile` (`Temporary.hpp`)
-- `readFile()`, `readFileBytes()`, `writeFile()`, `appendFile()`, and `writeFileAtomic()` (`File.hpp`)
-- `MappedFile` (`MappedFile.hpp`)
 - `executablePath()`, `executableDirectory()`; `homeDirectory()`, `configDirectory()`, `cacheDirectory()`,
   `dataDirectory()`, `stateDirectory()` (`Paths.hpp`)
 - `cpuCount()`, `availableCpuCount()`, `physicalCoreCount()`, `cpuName()` (`Cpu.hpp`)
@@ -58,8 +55,22 @@ information. Linux first, implemented and tested by the CI; on another system th
   (`Host.hpp`)
 - `isTerminal()`, `terminalSize()`, `supportsColor()` (`Terminal.hpp`)
 
-Later: launching a process (a real `Process` API, since `system()` and `popen()` are forbidden), signals, file
-watching (inotify), the memory limit of a container. Loading a library goes to Plugin.
+Later: launching a process (a real `Process` API, since `system()` and `popen()` are forbidden), signals, the memory
+limit of a container. Loading a library goes to Plugin.
+
+### FileSystem (0.5.0)
+
+What `std::filesystem` leaves out, without exceptions: whole files, folders, glob patterns, memory-mapped files, locks shared by
+processes, temporary files. Linux first, like System.
+
+- `readFile()`, `readFileBytes()`, `writeFile()`, `appendFile()`, `createFile()` and `writeFileAtomic()` (`File.hpp`)
+- `createDirectories()`, `directorySize()`, `clearDirectory()` (`Directory.hpp`)
+- `matchesGlob()`, `glob()` (`Glob.hpp`)
+- `FileLock` (`FileLock.hpp`)
+- `MappedFile` (`MappedFile.hpp`)
+- `TemporaryDirectory`, `TemporaryFile` and `persist()` (`Temporary.hpp`)
+
+Later: file watching (inotify), `FileWatcher` (`Watch.hpp`, planned).
 
 ### Parser (0.6.0)
 
@@ -206,7 +217,7 @@ What it holds:
   version and the version of the interface it was built against, refused on a mismatch
 - The lifecycle of a plugin: load, initialize, shut down, unload, in the order of their dependencies
 - Discovery: the plugins of a folder, with their description
-- Hot reload: watching a plugin's file (with System), copying it before loading so that it can be rebuilt, reloading
+- Hot reload: watching a plugin's file (with FileSystem), copying it before loading so that it can be rebuilt, reloading
   it while the application runs, and keeping its state across the reload (with Reflection and Serializer)
 - Safety of a reload: a plugin that fails to load or to initialize leaves the previous version running
 

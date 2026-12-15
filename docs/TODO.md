@@ -3,8 +3,11 @@
 - lancer un processus (system et popen sont interdits, une vraie API Process est un gros sujet);
 - charger une bibliothèque (dlopen) : voir Plugin;
 - les signaux;
-- la surveillance de fichiers (inotify);
 - la limite mémoire d'un conteneur.
+
+## FileSystem
+
+- la surveillance de fichiers (inotify).
 
 ## Reflection
 
@@ -52,7 +55,7 @@ Ce qu'elle contient :
 - une interface entre l'application et ses plugins : un point d'entrée en ABI C, le nom et la version du plugin, et la version de l'interface avec laquelle il a été compilé, refusé s'il ne correspond pas;
 - le cycle de vie : charger, initialiser, arrêter, décharger, dans l'ordre des dépendances entre plugins;
 - la découverte : les plugins d'un dossier, avec leur description;
-- le hot reload : surveiller le fichier d'un plugin (avec System), le copier avant de le charger pour pouvoir le recompiler, le recharger pendant que l'application tourne, et garder son état d'un chargement à l'autre (avec Reflection et Serializer);
+- le hot reload : surveiller le fichier d'un plugin (avec FileSystem), le copier avant de le charger pour pouvoir le recompiler, le recharger pendant que l'application tourne, et garder son état d'un chargement à l'autre (avec Reflection et Serializer);
 - un rechargement sûr : un plugin qui échoue à se charger ou à s'initialiser laisse tourner la version précédente.
 
 ## Parser
