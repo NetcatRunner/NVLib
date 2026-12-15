@@ -2,15 +2,16 @@
 
 Where NVLib is going: the stages of the library, the modules of each stage, and what each module will hold. The work
 itself lives in the GitHub [milestones](https://github.com/NetcatRunner/NVLib/milestones) and issues, one milestone
-per version; this page gives the direction, and changes when a stage is planned in more detail.
+per version; this page gives the direction, and changes when a stage is planned in more detail. The version in progress is
+detailed in [TODO.md](TODO.md).
 
 ## How the versions work
 
 - NVLib grows by named **stages**: **Unit**, **Fission**, **Pulse**, **Reactor**. A stage ends with a major version:
   `1.0.0` completes Unit, `2.0.0` Fission, and so on.
-- The modules of a stage arrive **one per minor version** before it: Unit's modules come in `0.5.0` … `0.9.0`, then
-  Fission's in `1.x`. A module is finished in its minor version (functions, tests, examples, README), and only grows
-  afterwards.
+- The modules of a stage arrive in the minor versions before it, **one theme per version**: a large module, or several
+  small ones. Unit's modules come in `0.5.0` … `0.10.0` (`0.10.0` follows `0.9.0`), then Fission's in `1.x`. A module is
+  finished in its minor version (functions, tests, examples, README), and only grows afterwards.
 - [Semantic Versioning](https://semver.org/): before `1.0.0` a minor version may break the API; from `1.0.0` on, only a
   major version does, and the major version that closes a stage carries the breaking changes the stage needed.
 - Every module follows the rules of the library: no exceptions, no hidden global state, no third-party type in a public
@@ -28,16 +29,18 @@ per version; this page gives the direction, and changes when a stage is planned 
 
 ## 1.0.0 — Unit (in progress)
 
-The base every project needs: the system it runs on, its command line, its logs, its secrets and its time. With Core,
-Hash, String and Maths, Unit makes the first complete, stable NVLib; `1.0.0` freezes its API.
+The base every project needs: the system it runs on, its building blocks (memory, containers, text encodings), its
+command line, its logs, its secrets and its time. With Core, Hash, String and Maths, Unit makes the first complete,
+stable NVLib; `1.0.0` freezes its API.
 
 | Version | Module | Milestone |
 |---|---|---|
 | 0.5.0 | System, FileSystem | `NVLib v0.5.0` |
-| 0.6.0 | Parser | `NVLib v0.6.0` |
-| 0.7.0 | Log | `NVLib v0.7.0` |
-| 0.8.0 | Crypto | `NVLib v0.8.0` |
-| 0.9.0 | Time | `NVLib v0.9.0` |
+| 0.6.0 | Foundations: Hash (completed), Utility, Memory, Container, Unicode, Encoding, Uuid | `NVLib v0.6.0` |
+| 0.7.0 | Parser | `NVLib v0.7.0` |
+| 0.8.0 | Log | `NVLib v0.8.0` |
+| 0.9.0 | Crypto | `NVLib v0.9.0` |
+| 0.10.0 | Time | `NVLib v0.10.0` |
 | 1.0.0 | The stable API of Unit | — |
 
 ### System (0.5.0)
@@ -57,7 +60,7 @@ tested by the CI; on another system the functions compile and report `std::errc:
 - `isTerminal()`, `terminalSize()`, `supportsColor()` (`Terminal.hpp`)
 
 Later: launching a process (a real `Process` API, since `system()` and `popen()` are forbidden), signals, the memory
-limit of a container. Loading a library goes to Plugin.
+limit of a container. Loading a library goes to Plugin. (and signal)
 
 ### FileSystem (0.5.0)
 
@@ -73,7 +76,24 @@ shared by processes, temporary files. Linux first, like System.
 
 Later: file watching, `FileWatcher` (inotify).
 
-### Parser (0.6.0)
+### Foundations (0.6.0)
+
+Small modules like Hash, each depending only on Core: the building blocks that the next modules, a game engine and everyday
+code all need. They complete C++23 without rewriting it.
+
+- **Hash**: `wyhash()`, `crc32()`, `crc32c()`, `hashCombine()`, `StringHash`, beside `fnv1a()` and the `_hash` literal
+- **Utility**: typed enum flags (`Flags<E>`), bit operations beside `<bit>`, `BitField`, alignment,
+  `StrongType`, `ScopeGuard` and `NVLIB_DEFER`
+- **Memory**: `LinearAllocator`, `Arena`, `Pool<T>`, their `std::pmr` resource, and size literals
+- **Container**: `StaticVector`, `SmallVector`, `RingBuffer`, `SlotMap` and its generational `Handle`, `SparseSet`,
+  `EnumArray`, `LruCache`, `findPtr()` and `findOr()`
+- **Unicode**: UTF-8, UTF-16 and UTF-32: validation, conversions, iteration by code point, text files
+- **Encoding**: hexadecimal, Base64, Base32 and URL encoding, `hexDump()`
+- **Uuid**: generating and parsing UUID v4 and v7
+
+Later: Unicode case, normalization and graphemes, UUID v5.
+
+### Parser (0.7.0)
 
 A modern command-line parser: typed flags, options and positionals, subcommands, generated help, validation,
 environment and config-file fallbacks, suggestions and shell completion.
@@ -92,7 +112,7 @@ environment and config-file fallbacks, suggestions and shell completion.
 Later: `@args.txt` response files, the Windows `/flag` syntax, UTF-16 `argv` on Windows (with System's Windows
 support), generation from reflection (C++26).
 
-### Log (0.7.0)
+### Log (0.8.0)
 
 A fast, thread-safe logger without global state, with compile-time checked formats, automatic source location,
 console, file, rotating, memory and async sinks, text and JSON formats, structured fields and per-logger levels.
@@ -111,13 +131,13 @@ console, file, rotating, memory and async sinks, text and JSON formats, structur
 Later: deferred formatting in the style of Quill, syslog/journald and the Windows event log, network sinks,
 compression of rotated files, rate limiting ("one message every N"), a crash handler.
 
-### Crypto (0.8.0)
+### Crypto (0.9.0)
 
 Optional, on libsodium: secure random, SHA-2 and BLAKE2b hashing, HMAC, Argon2id password hashing, authenticated
 encryption of data and files, key derivation, Ed25519 signatures and sealed boxes. The first module with a third-party
 dependency: it gets its own `NVLIB_BUILD_CRYPTO` option, and libsodium never appears in a public header.
+Hexadecimal and Base64 come from Encoding.
 
-- `String::toHex()`, `fromHex()`, `toBase64()`, `fromBase64()` (in String)
 - libsodium as an optional dependency, and the module's skeleton
 - `BytesView`, `SecretBytes`, `CryptoError`, `equalConstantTime()`, `secureZero()`
 - `randomBytes()`, `randomFill()`, `randomUniform()`, `randomToken()`
@@ -130,7 +150,10 @@ dependency: it gets its own `NVLIB_BUILD_CRYPTO` option, and libsodium never app
 - `SigningKey`, `VerifyKey`, `sign()`, `verify()`
 - `KeyPair`, `PublicKey`, `seal()`, `unseal()`
 
-### Time (0.9.0)
+Later: session key exchange (`crypto_kx`), locking secrets in memory (`mlock`), JWT and PASETO (on a JSON module), TOTP
+codes (they need HMAC-SHA1), TLS, X.509 and PEM, RSA and ECDSA. SHA-1 and MD5 stay out as hashes: they are broken.
+
+### Time (0.10.0)
 
 Duration helpers, stopwatches, deadlines and profiling timers, duration and ISO 8601 text, local time and calendar
 helpers, and game-loop tools: frame clock, fixed timestep, precise sleep, timer queue and rate limiting.
@@ -147,9 +170,9 @@ helpers, and game-loop tools: frame clock, fixed timestep, precise sleep, timer 
 - `TimerQueue`
 - `RateLimiter`, `Backoff`
 
-### The modules already there
-
-- **Hash**: fast non-cryptographic hashes beside FNV-1a, wyhash and CRC32, and `hashCombine()`.
+Later: named time zones, cron-like schedules, working days and holidays, non-Gregorian calendars and leap seconds, the
+CPU cycle counter (`rdtsc`), the timer resolution of Windows (`timeBeginPeriod`). Timers on a background thread go to
+Concurrency.
 
 ## 2.0.0 — Fission
 
@@ -237,19 +260,24 @@ Threads, queues and parallel loops, without a global pool or hidden threads; Thr
 - `TaskQueue`
 - `TimerThread`
 
-### Memory
+Later: work stealing and a lock-free MPMC queue if a benchmark asks for them, coroutines (`Task<T>`,
+`co_await pool.schedule()`) and the `std::execution` of C++26, `parallelReduce()`, `parallelSort()`, a value per thread
+(`PerThread<T>`), real-time priorities (`SCHED_FIFO`), Windows, and `Log::AsyncSink` on `BlockingQueue`.
 
-Allocators and memory tools for code that cannot afford the general allocator. Its contents are to be defined.
+### Event
 
-### Other candidates
+Telling other parts of a program that something happened, without depending on them.
 
-- **Event**: `Signal` and `Slot`, `EventBus`, `Delegate`, connections that disconnect themselves (RAII).
+- `Signal` and `Slot`
+- `EventBus`
+- `Delegate`
+- Connections that disconnect themselves (RAII)
 
 ## 3.0.0 — Pulse
 
 The runtime of an interactive application, built on Fission.
 
-- **Ecs**: an entity-component-system, its components described by Reflection.
+- **Ecs**: an entity-component-system on the `SlotMap` and `SparseSet` of Container, its components described by Reflection.
 - **Tests**: the test module (`module:test`).
 
 The contents of Pulse are to be defined.

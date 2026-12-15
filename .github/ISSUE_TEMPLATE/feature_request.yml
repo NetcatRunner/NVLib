@@ -13,6 +13,12 @@ body:
     attributes:
       label: Module
       options:
+        - utility
+        - memory
+        - container
+        - unicode
+        - encoding
+        - uuid
         - concurrency
         - time
         - crypto
