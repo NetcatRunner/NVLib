@@ -1,7 +1,7 @@
 # 🖥️ NVLib::System
 
 What a program needs to know about the system it runs on: its platform, its environment variables, the paths to its files,
-the processor, the memory and the host.
+the processor, the memory, the host and the terminal.
 
 | | |
 |---|---|
@@ -21,6 +21,7 @@ the processor, the memory and the host.
 | `<NVLib/System/Cpu.hpp>` | The CPUs of the machine and those the process may use, the physical cores, the name of the processor |
 | `<NVLib/System/Memory.hpp>` | The memory of the machine, what is still available, what the process uses, the size of a page |
 | `<NVLib/System/Host.hpp>` | The name and version of the system, the kernel, the processor, the machine and the user; the uptime |
+| `<NVLib/System/Terminal.hpp>` | Whether a standard stream is a terminal, its size, and whether to write colors to it (`NO_COLOR`, `FORCE_COLOR`) |
 
 ## Example
 

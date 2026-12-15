@@ -4,6 +4,7 @@ target_sources(NVLib_System PRIVATE
     Host.cpp
     Memory.cpp
     Paths.cpp
+    Terminal.cpp
 )
 
 # ── The system calls: one folder per system, Unsupported/ for what a system does not implement ──
@@ -14,6 +15,7 @@ if(LINUX)
         Platform/Linux/Host.cpp
         Platform/Linux/Memory.cpp
         Platform/Linux/Paths.cpp
+        Platform/Linux/Terminal.cpp
     )
 else()
     target_sources(NVLib_System PRIVATE
@@ -22,5 +24,6 @@ else()
         Platform/Unsupported/Host.cpp
         Platform/Unsupported/Memory.cpp
         Platform/Unsupported/Paths.cpp
+        Platform/Unsupported/Terminal.cpp
     )
 endif()
