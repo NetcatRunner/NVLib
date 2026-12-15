@@ -7,19 +7,18 @@
 #include <system_error>
 
 #if defined(__linux__)
+#include "Support.hpp"
+
 #include <NVLib/System/Environment.hpp>
 
 #include <array>
 #include <cstdlib>
-#include <fstream>
 #include <map>
 #include <optional>
 #include <string>
 #include <string_view>
 
 #include <pwd.h>
-#include <sched.h>
-#include <stdlib.h>   // NOLINT(modernize-deprecated-headers): mkdtemp() is POSIX, in <stdlib.h> only
 #include <unistd.h>
 #endif
 
@@ -75,36 +74,9 @@ TEST(SystemPathsTests, DoesNotDependOnTheCurrentFolder)
 
 #if defined(__linux__)
 
+namespace Tests = NVLib::System::Tests;
+
 namespace {
-
-    constexpr int kRefused = 2;
-
-    /// A new folder, removed at the end of its scope.
-    class ScratchFolder final {
-    public:
-        ScratchFolder()
-        {
-            std::string name = (std::filesystem::canonical(std::filesystem::temp_directory_path()) / "nvlib-paths-XXXXXX").string();
-            EXPECT_NE(::mkdtemp(name.data()), nullptr);
-            _path = name;
-        }
-
-        ~ScratchFolder()
-        {
-            std::error_code ignored;
-            std::filesystem::remove_all(_path, ignored);
-        }
-
-        ScratchFolder(const ScratchFolder&) = delete;
-        ScratchFolder(ScratchFolder&&) = delete;
-        ScratchFolder& operator=(const ScratchFolder&) = delete;
-        ScratchFolder& operator=(ScratchFolder&&) = delete;
-
-        [[nodiscard]] const std::filesystem::path& path() const noexcept { return _path; }
-
-    private:
-        std::filesystem::path _path;
-    };
 
     /// What start() writes when its test passes.
     constexpr const char* kPassed = "PASSED.* 1 test";
@@ -118,30 +90,7 @@ namespace {
         const std::array<char*, 4> arguments = {name.data(), brief.data(), filter.data(), nullptr};
         ::dup2(STDERR_FILENO, STDOUT_FILENO);
         ::execv(program.c_str(), arguments.data());
-        std::_Exit(kRefused);
-    }
-
-    /// Exits with the result of `check` in the root folder `root`, or kRefused when the system refuses this root folder.
-    [[noreturn]] void checkInRoot(const std::filesystem::path& root, bool (*check)())
-    {
-        // chroot() needs to be root, or a new user namespace.
-        if (::unshare(CLONE_NEWUSER) == -1 || ::chroot(root.c_str()) == -1 || ::chdir("/") == -1)
-            std::_Exit(kRefused);
-        std::_Exit(check() ? EXIT_SUCCESS : EXIT_FAILURE);
-    }
-
-    /// Expects `check` to be `true` in the root folder `root`; skips the test when the system refuses this root folder.
-    void expectInRoot(const std::filesystem::path& root, bool (*check)())
-    {
-        bool refused = false;
-        const auto succeeds = [&refused](int status) {
-            refused = testing::ExitedWithCode(kRefused)(status);
-            return refused || testing::ExitedWithCode(EXIT_SUCCESS)(status);
-        };
-
-        EXPECT_EXIT(checkInRoot(root, check), succeeds, "");
-        if (refused)
-            GTEST_SKIP() << "this user may not change its root folder here";
+        std::_Exit(EXIT_FAILURE);
     }
 
 }
@@ -150,7 +99,7 @@ TEST(SystemPathsTests, ResolvesTheLinkTheProgramIsStartedThrough)
 {
     const auto program = System::executablePath();
     ASSERT_TRUE(program);
-    const ScratchFolder folder;
+    const Tests::ScratchFolder folder;
     const std::filesystem::path link = folder.path() / "app";
     std::filesystem::create_symlink(*program, link);
 
@@ -164,7 +113,7 @@ TEST(SystemPathsTests, GivesALongPathWhole)
 
     const auto program = System::executablePath();
     ASSERT_TRUE(program);
-    const ScratchFolder folder;
+    const Tests::ScratchFolder folder;
     std::filesystem::path path = folder.path();
     for (int depth = 0; depth < kDepth; ++depth)
         path /= std::string(kNameSize, 'd');
@@ -179,7 +128,7 @@ TEST(SystemPathsTests, KeepsANameThatEndsLikeADeletedOne)
 {
     const auto program = System::executablePath();
     ASSERT_TRUE(program);
-    const ScratchFolder folder;
+    const Tests::ScratchFolder folder;
     const std::filesystem::path path = folder.path() / "NVLibSystemTests.copy (deleted)";   // the suffix of a deleted file in /proc
     std::filesystem::copy_file(*program, path);
 
@@ -197,7 +146,7 @@ TEST(SystemPathsTests, ReportsAProgramDeletedSinceItStarted)
         return;
     }
 
-    const ScratchFolder folder;
+    const Tests::ScratchFolder folder;
     const std::filesystem::path copy = folder.path() / "copy";
     std::filesystem::copy_file(*program, copy);
 
@@ -207,8 +156,7 @@ TEST(SystemPathsTests, ReportsAProgramDeletedSinceItStarted)
 
 TEST(SystemPathsTests, ReportsAMissingProc)
 {
-    const ScratchFolder emptyRoot;
-    expectInRoot(emptyRoot.path(), [] { return errorOf(System::executablePath()) == std::errc::no_such_file_or_directory; });
+    Tests::runOnMachine({}, [] { EXPECT_EQ(errorOf(System::executablePath()), std::errc::no_such_file_or_directory); });
 }
 
 // ── homeDirectory(), configDirectory(), cacheDirectory(), dataDirectory() and stateDirectory() ──
@@ -338,21 +286,22 @@ TEST(SystemPathsTests, ReadsALongEntryOfThePasswordDatabase)
     constexpr int kCommentSize = 5000;
 
     const CleanUserVariables clean;
-    const ScratchFolder root;
-    std::filesystem::create_directory(root.path() / "etc");
-    std::ofstream(root.path() / "etc" / "passwd") << "nobody:x:65534:65534:" << std::string(kCommentSize, 'c') << ":/home/nobody:/bin/sh\n";
+    const std::string entry = "nobody:x:65534:65534:" + std::string(kCommentSize, 'c') + ":/home/nobody:/bin/sh\n";   // the user of a new namespace
 
-    expectInRoot(root.path(), [] { return System::homeDirectory() == "/home/nobody"; });   // 65534: the user of a new namespace
+    Tests::runOnMachine({{.path = "etc/passwd", .text = entry}}, [] { EXPECT_EQ(System::homeDirectory(), "/home/nobody"); });
 }
 
 TEST(SystemPathsTests, GivesNothingForAUserWithoutAHomeFolder)
 {
     const CleanUserVariables clean;
-    const ScratchFolder emptyRoot;
 
-    expectInRoot(emptyRoot.path(), [] {
-        return System::homeDirectory() == std::nullopt && System::configDirectory() == std::nullopt && System::setEnv("XDG_CONFIG_HOME", "/cfg")
-            && System::configDirectory() == "/cfg" && System::cacheDirectory() == std::nullopt;
+    Tests::runOnMachine({}, [] {
+        EXPECT_EQ(System::homeDirectory(), std::nullopt);
+        EXPECT_EQ(System::configDirectory(), std::nullopt);
+
+        ASSERT_TRUE(System::setEnv("XDG_CONFIG_HOME", "/cfg"));
+        EXPECT_EQ(System::configDirectory(), "/cfg");
+        EXPECT_EQ(System::cacheDirectory(), std::nullopt);
     });
 }
 

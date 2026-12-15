@@ -1,7 +1,7 @@
 # 🖥️ NVLib::System
 
 What a program needs to know about the system it runs on: its platform, its environment variables, the paths to its files,
-the processor and the memory.
+the processor, the memory and the host.
 
 | | |
 |---|---|
@@ -20,6 +20,7 @@ the processor and the memory.
 | `<NVLib/System/Paths.hpp>` | The running executable and its folder; the home, settings, cache, data and state folders of the user |
 | `<NVLib/System/Cpu.hpp>` | The CPUs of the machine and those the process may use, the physical cores, the name of the processor |
 | `<NVLib/System/Memory.hpp>` | The memory of the machine, what is still available, what the process uses, the size of a page |
+| `<NVLib/System/Host.hpp>` | The name and version of the system, the kernel, the processor, the machine and the user; the uptime |
 
 ## Example
 
@@ -32,8 +33,8 @@ namespace System = NVLib::System;
 
 int main()
 {
-    std::println("{} on {}", System::toString(System::kOperatingSystem),
-                 System::toString(System::kArchitecture));                    // e.g. Linux on x86-64
+    std::println("{} on {}", System::osName().value_or("an unknown system"),
+                 System::toString(System::machineArchitecture()));            // e.g. Ubuntu 24.04.1 LTS on x86-64
 
     // A setting with a default, when the variable is not set or not a number.
     std::println("port: {}", System::getEnvAs<int>("PORT").value_or(8080));   // e.g. port: 8080
