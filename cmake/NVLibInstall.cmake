@@ -4,17 +4,19 @@ include(CMakePackageConfigHelpers)
 
 set(NVLIB_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/NVLib")
 
-install(TARGETS NVLib_Core NVLib_Hash NVLib_Maths NVLib_String NVLib_System NVLib EXPORT NVLibTargets)
+install(TARGETS NVLib_Core NVLib_Hash NVLib_Maths NVLib_String NVLib_System NVLib_FileSystem NVLib EXPORT NVLibTargets)
 
 # Public headers
 install(DIRECTORY
     modules/include/
     modules/Core/include/
+    modules/FileSystem/include/
     modules/Hash/include/
     modules/Maths/include/
     modules/String/include/
     modules/System/include/
     "${PROJECT_BINARY_DIR}/modules/Core/generated/"
+    "${PROJECT_BINARY_DIR}/modules/FileSystem/generated/"
     "${PROJECT_BINARY_DIR}/modules/Maths/generated/"
     "${PROJECT_BINARY_DIR}/modules/String/generated/"
     "${PROJECT_BINARY_DIR}/modules/System/generated/"
