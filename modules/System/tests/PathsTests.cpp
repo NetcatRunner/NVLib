@@ -7,10 +7,17 @@
 #include <system_error>
 
 #if defined(__linux__)
+#include <NVLib/System/Environment.hpp>
+
 #include <array>
 #include <cstdlib>
+#include <fstream>
+#include <map>
+#include <optional>
 #include <string>
+#include <string_view>
 
+#include <pwd.h>
 #include <sched.h>
 #include <stdlib.h>   // NOLINT(modernize-deprecated-headers): mkdtemp() is POSIX, in <stdlib.h> only
 #include <unistd.h>
@@ -20,7 +27,7 @@ namespace System = NVLib::System;
 
 namespace {
 
-    /// The error of `result`, or no error when it holds a value.
+    /// The error of `result`, or no error.
     template <typename T>
     std::error_code errorOf(const std::expected<T, std::error_code>& result)
     {
@@ -72,7 +79,7 @@ namespace {
 
     constexpr int kRefused = 2;
 
-    /// A new folder, removed with its content at the end of its scope.
+    /// A new folder, removed at the end of its scope.
     class ScratchFolder final {
     public:
         ScratchFolder()
@@ -99,11 +106,10 @@ namespace {
         std::filesystem::path _path;
     };
 
-    /// What GoogleTest writes when the test that start() runs has run, and passed.
+    /// What start() writes when its test passes.
     constexpr const char* kPassed = "PASSED.* 1 test";
 
-    /// Replaces this process, the child of an EXPECT_EXIT(), by this same program started through `program`, a link to it or
-    /// a copy, which runs only the test `test` and writes its result on stderr.
+    /// Starts `program`, a link to this program or a copy, with the only test `test`. For an EXPECT_EXIT().
     [[noreturn]] void start(const std::filesystem::path& program, const std::string& test)
     {
         std::string name = program.string();
@@ -115,14 +121,27 @@ namespace {
         std::_Exit(kRefused);
     }
 
-    /// Ends this process, the child of an EXPECT_EXIT(), after a call in the empty root folder `root`, so without `/proc`;
-    /// kRefused when the system does not let this user change its root.
-    [[noreturn]] void callWithoutProc(const std::filesystem::path& root)
+    /// Exits with the result of `check` in the root folder `root`, or kRefused when the system refuses this root folder.
+    [[noreturn]] void checkInRoot(const std::filesystem::path& root, bool (*check)())
     {
-        // A user namespace allows chroot() without being root, where the system allows the namespace itself.
+        // chroot() needs to be root, or a new user namespace.
         if (::unshare(CLONE_NEWUSER) == -1 || ::chroot(root.c_str()) == -1 || ::chdir("/") == -1)
             std::_Exit(kRefused);
-        std::_Exit(errorOf(System::executablePath()) == std::errc::no_such_file_or_directory ? EXIT_SUCCESS : EXIT_FAILURE);
+        std::_Exit(check() ? EXIT_SUCCESS : EXIT_FAILURE);
+    }
+
+    /// Expects `check` to be `true` in the root folder `root`; skips the test when the system refuses this root folder.
+    void expectInRoot(const std::filesystem::path& root, bool (*check)())
+    {
+        bool refused = false;
+        const auto succeeds = [&refused](int status) {
+            refused = testing::ExitedWithCode(kRefused)(status);
+            return refused || testing::ExitedWithCode(EXIT_SUCCESS)(status);
+        };
+
+        EXPECT_EXIT(checkInRoot(root, check), succeeds, "");
+        if (refused)
+            GTEST_SKIP() << "this user may not change its root folder here";
     }
 
 }
@@ -161,7 +180,7 @@ TEST(SystemPathsTests, KeepsANameThatEndsLikeADeletedOne)
     const auto program = System::executablePath();
     ASSERT_TRUE(program);
     const ScratchFolder folder;
-    const std::filesystem::path path = folder.path() / "NVLibSystemTests.copy (deleted)";   // what the kernel adds to a deleted file
+    const std::filesystem::path path = folder.path() / "NVLibSystemTests.copy (deleted)";   // the suffix of a deleted file in /proc
     std::filesystem::copy_file(*program, path);
 
     EXPECT_EXIT(start(path, "GivesTheCanonicalPathOfTheProgram"), testing::ExitedWithCode(EXIT_SUCCESS), kPassed);
@@ -171,7 +190,7 @@ TEST(SystemPathsTests, ReportsAProgramDeletedSinceItStarted)
 {
     const auto program = System::executablePath();
     ASSERT_TRUE(program);
-    if (program->filename() == "copy") {   // the copy started below, which deletes itself
+    if (program->filename() == "copy") {   // the copy started below
         std::filesystem::remove(*program);
         EXPECT_EQ(errorOf(System::executablePath()), std::errc::no_such_file_or_directory);
         EXPECT_EQ(errorOf(System::executableDirectory()), std::errc::no_such_file_or_directory);
@@ -188,16 +207,153 @@ TEST(SystemPathsTests, ReportsAProgramDeletedSinceItStarted)
 
 TEST(SystemPathsTests, ReportsAMissingProc)
 {
-    const ScratchFolder root;
-    bool refused = false;
-    const auto succeeds = [&refused](int status) {
-        refused = testing::ExitedWithCode(kRefused)(status);
-        return refused || testing::ExitedWithCode(EXIT_SUCCESS)(status);
+    const ScratchFolder emptyRoot;
+    expectInRoot(emptyRoot.path(), [] { return errorOf(System::executablePath()) == std::errc::no_such_file_or_directory; });
+}
+
+// ── homeDirectory(), configDirectory(), cacheDirectory(), dataDirectory() and stateDirectory() ──
+
+namespace {
+
+    constexpr std::array<std::string_view, 5> kUserVariables = {
+        "HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"};
+
+    /// Unsets the variables of the user's folders, and restores them at the end of its scope.
+    class CleanUserVariables final {
+    public:
+        CleanUserVariables()
+        {
+            for (const std::string_view name : kUserVariables) {
+                if (const auto value = System::getEnv(name))
+                    _values.emplace(name, *value);
+                EXPECT_TRUE(System::unsetEnv(name));
+            }
+        }
+
+        ~CleanUserVariables()
+        {
+            for (const std::string_view name : kUserVariables)
+                EXPECT_TRUE(System::unsetEnv(name));
+            for (const auto& [name, value] : _values)
+                EXPECT_TRUE(System::setEnv(name, value));
+        }
+
+        CleanUserVariables(const CleanUserVariables&) = delete;
+        CleanUserVariables(CleanUserVariables&&) = delete;
+        CleanUserVariables& operator=(const CleanUserVariables&) = delete;
+        CleanUserVariables& operator=(CleanUserVariables&&) = delete;
+
+    private:
+        std::map<std::string, std::string> _values;
     };
 
-    EXPECT_EXIT(callWithoutProc(root.path()), succeeds, "");
-    if (refused)
-        GTEST_SKIP() << "this user may not change its root folder here";
+}
+
+TEST(SystemPathsTests, GivesTheFoldersOfTheHomeFolder)
+{
+    const CleanUserVariables clean;
+    ASSERT_TRUE(System::setEnv("HOME", "/home/test"));
+
+    EXPECT_EQ(System::homeDirectory(), "/home/test");
+    EXPECT_EQ(System::configDirectory(), "/home/test/.config");
+    EXPECT_EQ(System::cacheDirectory(), "/home/test/.cache");
+    EXPECT_EQ(System::dataDirectory(), "/home/test/.local/share");
+    EXPECT_EQ(System::stateDirectory(), "/home/test/.local/state");
+}
+
+TEST(SystemPathsTests, PrefersTheXdgVariables)
+{
+    const CleanUserVariables clean;
+    ASSERT_TRUE(System::setEnv("HOME", "/home/test"));
+    ASSERT_TRUE(System::setEnv("XDG_CONFIG_HOME", "/xdg/config"));
+    ASSERT_TRUE(System::setEnv("XDG_CACHE_HOME", "/xdg/cache"));
+    ASSERT_TRUE(System::setEnv("XDG_DATA_HOME", "/xdg/data"));
+    ASSERT_TRUE(System::setEnv("XDG_STATE_HOME", "/xdg/state"));
+
+    EXPECT_EQ(System::homeDirectory(), "/home/test");
+    EXPECT_EQ(System::configDirectory(), "/xdg/config");
+    EXPECT_EQ(System::cacheDirectory(), "/xdg/cache");
+    EXPECT_EQ(System::dataDirectory(), "/xdg/data");
+    EXPECT_EQ(System::stateDirectory(), "/xdg/state");
+}
+
+TEST(SystemPathsTests, IgnoresAnXdgVariableThatIsNotAnAbsolutePath)
+{
+    const CleanUserVariables clean;
+    ASSERT_TRUE(System::setEnv("HOME", "/home/test"));
+
+    for (const std::string_view value : {"", "relative/cfg", "./cfg", "~/cfg", " /cfg"}) {
+        ASSERT_TRUE(System::setEnv("XDG_CONFIG_HOME", value));
+        EXPECT_EQ(System::configDirectory(), "/home/test/.config") << value;
+    }
+}
+
+TEST(SystemPathsTests, ReadsTheVariablesAtEachCall)
+{
+    const CleanUserVariables clean;
+    ASSERT_TRUE(System::setEnv("HOME", "/home/first"));
+    EXPECT_EQ(System::configDirectory(), "/home/first/.config");
+
+    ASSERT_TRUE(System::setEnv("HOME", "/home/second"));
+    EXPECT_EQ(System::configDirectory(), "/home/second/.config");
+
+    ASSERT_TRUE(System::setEnv("XDG_CONFIG_HOME", "/xdg/config"));
+    EXPECT_EQ(System::configDirectory(), "/xdg/config");
+}
+
+TEST(SystemPathsTests, GivesTheFoldersAsTheyAreWrittenWithoutATrailingSeparator)
+{
+    const CleanUserVariables clean;
+    ASSERT_TRUE(System::setEnv("HOME", "/home/test/"));
+    ASSERT_TRUE(System::setEnv("XDG_CONFIG_HOME", "/xdg/../no such folder/\xC3\xA9t\xC3\xA9//"));   // UTF-8
+
+    EXPECT_EQ(System::homeDirectory(), "/home/test");
+    EXPECT_EQ(System::cacheDirectory(), "/home/test/.cache");
+    EXPECT_EQ(System::configDirectory(), "/xdg/../no such folder/\xC3\xA9t\xC3\xA9");
+
+    ASSERT_TRUE(System::setEnv("HOME", "/"));   // as in some containers
+    EXPECT_EQ(System::homeDirectory(), "/");
+    EXPECT_EQ(System::cacheDirectory(), "/.cache");
+}
+
+TEST(SystemPathsTests, FindsTheHomeFolderWithoutHome)
+{
+    const passwd* const user = ::getpwuid(::geteuid());   // NOLINT(concurrency-mt-unsafe): the tests have one thread
+    if (user == nullptr)
+        GTEST_SKIP() << "this user is not in the password database";
+    const std::filesystem::path home = user->pw_dir;
+
+    const CleanUserVariables clean;
+    EXPECT_EQ(System::homeDirectory(), home);
+    EXPECT_EQ(System::configDirectory(), home / ".config");
+
+    for (const std::string_view value : {"", "relative", "~"}) {
+        ASSERT_TRUE(System::setEnv("HOME", value));
+        EXPECT_EQ(System::homeDirectory(), home) << value;
+    }
+}
+
+TEST(SystemPathsTests, ReadsALongEntryOfThePasswordDatabase)
+{
+    constexpr int kCommentSize = 5000;
+
+    const CleanUserVariables clean;
+    const ScratchFolder root;
+    std::filesystem::create_directory(root.path() / "etc");
+    std::ofstream(root.path() / "etc" / "passwd") << "nobody:x:65534:65534:" << std::string(kCommentSize, 'c') << ":/home/nobody:/bin/sh\n";
+
+    expectInRoot(root.path(), [] { return System::homeDirectory() == "/home/nobody"; });   // 65534: the user of a new namespace
+}
+
+TEST(SystemPathsTests, GivesNothingForAUserWithoutAHomeFolder)
+{
+    const CleanUserVariables clean;
+    const ScratchFolder emptyRoot;
+
+    expectInRoot(emptyRoot.path(), [] {
+        return System::homeDirectory() == std::nullopt && System::configDirectory() == std::nullopt && System::setEnv("XDG_CONFIG_HOME", "/cfg")
+            && System::configDirectory() == "/cfg" && System::cacheDirectory() == std::nullopt;
+    });
 }
 
 #endif

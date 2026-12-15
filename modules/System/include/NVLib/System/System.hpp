@@ -7,5 +7,5 @@
 #include <NVLib/System/Platform.hpp>
 
 /// @namespace NVLib::System
-/// System helpers: the platform of the build (operating system, processor), the environment variables and the path of the
-/// running executable.
+/// System helpers: the platform of the build (operating system, processor), the environment variables, the path of the
+/// running executable and the folders of the user.
