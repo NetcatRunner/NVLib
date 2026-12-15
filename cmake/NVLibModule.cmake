@@ -54,6 +54,9 @@ function(nvlib_set_module_defaults target)
     if(type STREQUAL "STATIC_LIBRARY")
         target_compile_definitions(${target} PUBLIC NVLIB_${upper}_STATIC)
     endif()
-    target_include_directories(${target} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated>)
+    target_include_directories(${target}
+        PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated>
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
     target_link_libraries(${target} PRIVATE $<BUILD_INTERFACE:NVLib::Flags>)
 endfunction()

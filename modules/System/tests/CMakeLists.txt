@@ -1,5 +1,6 @@
 add_executable(NVLibSystemTests
     EnvironmentTests.cpp
+    PathsTests.cpp
     PlatformTests.cpp
 )
 target_link_libraries(NVLibSystemTests PRIVATE NVLib::System NVLib::Flags GTest::gtest_main)
