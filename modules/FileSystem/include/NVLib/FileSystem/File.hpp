@@ -39,7 +39,7 @@ namespace NVLib::FileSystem {
 
     /// @name Writing
     /// Text or bytes. A missing file is created with `permissions` minus the umask; an existing file keeps its own. The
-    /// folder is never created: call `std::filesystem::create_directories()` first.
+    /// folder is never created: call createDirectories() first.
     /// @{
 
     /// Replaces the content of the file `path` with `content`.
@@ -80,11 +80,9 @@ namespace NVLib::FileSystem {
         return createFile(path, std::as_bytes(std::span(content)), permissions);
     }
 
-    /// Replaces the file `path` with `content` atomically and durably: a reader, or a restart after a crash or a power
-    /// loss, finds the old content or the new one, never a mix. The content goes to a temporary in the same folder,
-    /// flushed to the disk, then renamed over `path`; an existing file keeps its permissions. On failure, the old file
-    /// stays, unless the error comes after the rename (the flush of the folder); only a crash can leave the temporary
-    /// (`.name.XXXXXX`) behind.
+    /// Replaces the file `path` with `content` atomically and durably: a reader, or a restart after a crash, finds the old
+    /// content or the new one, never a mix. An existing file keeps its permissions. On failure, the old file stays, unless
+    /// only the last flush of its folder failed; a crash can leave a temporary file (`.name.XXXXXX`) behind.
     [[nodiscard]] NVLIB_FILESYSTEM_API std::expected<void, std::error_code> writeFileAtomic(const std::filesystem::path& path,
                                                                                             std::span<const std::byte> content,
                                                                                             std::filesystem::perms permissions = kNewFilePermissions);

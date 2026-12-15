@@ -18,11 +18,11 @@ namespace NVLib::FileSystem {
         Shared,      ///< Many holders, and no exclusive one: the readers.
     };
 
-    /// A lock that every process locking the same file respects (`flock`): one instance of an application, one writer of
-    /// a shared cache. Released at the end of its scope, or when the process ends, even by a crash. Advisory: it binds only
-    /// the code that takes it. The file is created when missing and never removed, since removing it would let two
-    /// processes lock two different files. Implemented on Linux; elsewhere, lock() and tryLock() give
-    /// `std::errc::function_not_supported`.
+    /// A lock shared by processes through a file (`flock`): one instance of an application, one writer of a shared cache.
+    /// Released at the end of its scope, or when the process ends, even by a crash. Advisory: it binds only the code that
+    /// takes it. The file is created when missing and never removed. Implemented on Linux; elsewhere, lock() and tryLock()
+    /// give `std::errc::function_not_supported`.
+    /// @warning Not recursive: a thread that calls lock() on a file it already locks waits forever.
     class FileLock final {
     public:
         /// Waits until the lock on the file `path` is free, then takes it: `FileLock::lock(folder / "cache.lock")`.

@@ -30,7 +30,7 @@ To work on one module, build its tests, which builds only the module and its dep
 cmake --build --preset debug --target NVLibStringTests && ctest --preset debug -L String
 ```
 
-Tests use [GoogleTest](https://google.github.io/googletest/), one `<Name>Tests.cpp` file per header in the `tests/` folder of its module, listed in the module's `CMakeLists.txt`; the suite is `<Module><Name>Tests`:
+Tests use [GoogleTest](https://google.github.io/googletest/), one `<Name>Tests.cpp` file per header in the `tests/` folder of its module, listed in the `CMakeLists.txt` of that folder; the suite is `<Module><Name>Tests`:
 
 ```cpp
 #include <NVLib/String/Join.hpp>
@@ -50,7 +50,7 @@ TEST(StringJoinTests, JoinsWithSeparator)
 | `modules/<Module>/include/NVLib/<Module>/` | The public headers of a module, with its header `<Module>.hpp` that includes them all |
 | `modules/<Module>/src/` | Its implementation: a module without sources is header-only |
 | `modules/<Module>/tests/` | Its unit tests: the executable `NVLib<Module>Tests`, label `<Module>` |
-| `modules/<Module>/examples/` | Its examples: one executable `NVLib<Module><Name>` per file |
+| `modules/<Module>/examples/` | Its examples: one executable `NVLib<Module><Name>Example` per file |
 | `modules/<Module>/CMakeLists.txt` | Plain CMake: the library `NVLib_<Module>` (alias `NVLib::<Module>`), its headers and the modules it links |
 | `modules/<Module>/{src,tests,examples}/CMakeLists.txt` | The files of each folder, listed: its sources, its test executable, its examples |
 | `modules/CMakeLists.txt` | The modules in dependency order, and `NVLib::NVLib` with its header `modules/include/NVLib/NVLib.hpp` |

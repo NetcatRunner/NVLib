@@ -1,7 +1,5 @@
 /// @file
-/// @brief The system calls of NVLib::FileSystem, behind one interface for every system: `Posix.cpp` implements it on
-/// Linux, `Unsupported.cpp` elsewhere (`std::errc::function_not_supported`), and the CMake compiles one of them. The other
-/// sources hold the logic, the same on every system. Private to the module, never installed.
+/// @brief The system calls of NVLib::FileSystem. Private: one implementation per system, in its folder.
 #pragma once
 
 #include <NVLib/FileSystem/File.hpp>

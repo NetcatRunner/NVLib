@@ -7,9 +7,9 @@ target_sources(NVLib_FileSystem PRIVATE
     Temporary.cpp
 )
 
-# The system calls, behind Platform/Platform.hpp: one implementation per system, the others give function_not_supported.
+# ── The system calls: one folder per system, Unsupported/ for what a system does not implement ──
 if(LINUX)
-    target_sources(NVLib_FileSystem PRIVATE Platform/Posix.cpp)
+    target_sources(NVLib_FileSystem PRIVATE Platform/Linux/Platform.cpp)
 else()
-    target_sources(NVLib_FileSystem PRIVATE Platform/Unsupported.cpp)
+    target_sources(NVLib_FileSystem PRIVATE Platform/Unsupported/Platform.cpp)
 endif()
