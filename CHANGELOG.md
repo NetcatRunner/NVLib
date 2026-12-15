@@ -7,6 +7,10 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
+Two new modules, System and FileSystem: the system a program runs on, and what `std::filesystem` leaves out.
+
 ### Added
 
 - The System module, `NVLib::System`: what a program needs to know about the system it runs on. Implemented on Linux; elsewhere, it compiles and answers that the value is unknown.
@@ -102,7 +106,8 @@ The first release: the String module.
 - Static or shared build (`BUILD_SHARED_LIBS`), install rules and the `find_package(NVTools)` CMake package.
 - CMake presets (`debug`, `release`, `shared`, `asan`, `tsan`), GoogleTest unit tests and the GitHub CI.
 
-[Unreleased]: https://github.com/NetcatRunner/NVLib/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/NetcatRunner/NVLib/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/NetcatRunner/NVLib/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/NetcatRunner/NVLib/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/NetcatRunner/NVLib/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/NetcatRunner/NVLib/compare/v0.1.0...v0.2.0

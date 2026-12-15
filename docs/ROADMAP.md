@@ -24,6 +24,7 @@ per version; this page gives the direction, and changes when a stage is planned 
 | 0.2.0 | 2026-12-08 | The Maths module: constants, comparison, scalar and integer helpers, angles, checked arithmetic, statistics, vectors, matrices, a reproducible random number generator |
 | 0.3.0 | 2026-12-09 | Advanced 3D maths: boxes, 2D and 3D transforms and projections, quaternions, easing curves, `std::format` support, random distributions |
 | 0.4.0 | 2026-12-12 | **NVLib**: NVTools renamed and split into modules, Core, Hash, String and Maths, each a library of its own |
+| 0.5.0 | 2026-12-15 | The System module: environment variables, application paths, CPU, memory, host and terminal information. The FileSystem module: whole files, atomic writes, folders, glob patterns, memory-mapped files, locks, temporary files |
 
 ## 1.0.0 — Unit (in progress)
 
