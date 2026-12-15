@@ -4,8 +4,6 @@
 #include <string>
 #include <vector>
 
-// No variable is found, and none can be set.
-
 namespace NVLib::System::detail {
 
     std::optional<std::string> variable(const std::string& /*name*/)
