@@ -1,6 +1,7 @@
 target_sources(NVLib_System PRIVATE
     Cpu.cpp
     Environment.cpp
+    Memory.cpp
     Paths.cpp
 )
 
@@ -9,12 +10,14 @@ if(LINUX)
     target_sources(NVLib_System PRIVATE
         Platform/Linux/Cpu.cpp
         Platform/Linux/Environment.cpp
+        Platform/Linux/Memory.cpp
         Platform/Linux/Paths.cpp
     )
 else()
     target_sources(NVLib_System PRIVATE
         Platform/Unsupported/Cpu.cpp
         Platform/Unsupported/Environment.cpp
+        Platform/Unsupported/Memory.cpp
         Platform/Unsupported/Paths.cpp
     )
 endif()
