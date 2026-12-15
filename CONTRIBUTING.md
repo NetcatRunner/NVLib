@@ -22,7 +22,7 @@ cmake --workflow --preset debug   # configure, build and test
 | `asan` | AddressSanitizer and UndefinedBehaviorSanitizer |
 | `tsan` | ThreadSanitizer (Linux and macOS) |
 
-The CI runs `debug`, `release`, `shared` and `asan` on every push and pull request; it also builds a client project with `find_package` and with FetchContent. In VS Code, pick a preset with **CMake: Select Configure Preset**.
+The CI runs `debug`, `release`, `shared` and `asan` on every pull request, and on `main` after each merge; it also builds a client project with `find_package` and with FetchContent. In VS Code, pick a preset with **CMake: Select Configure Preset**.
 
 To work on one module, build its tests, which builds only the module and its dependencies, and run them by their label:
 
