@@ -52,6 +52,8 @@ Born from the need to stop rewriting the same boilerplate code across different 
 | 🗂️ [FileSystem](modules/FileSystem/README.md) | `NVLib::FileSystem` | Core, String | Whole files read and written (atomically too), folders created private, measured and emptied, glob patterns, memory-mapped files, locks shared by processes, temporary directories and files |
 | 📦 All | `NVLib::NVLib` | every module | Links every module; `<NVLib/NVLib.hpp>` includes them all |
 
+System and FileSystem come with 0.5.0, not released yet: until then, use them from `main` (`GIT_TAG main`).
+
 A module brings its dependencies with it: linking `NVLib::String` also links `NVLib::Hash` and `NVLib::Core`. Include one header (`<NVLib/String/Split.hpp>`), a module's header (`<NVLib/String/String.hpp>`), or `<NVLib/NVLib.hpp>` for everything.
 
 ## 🛠 Getting Started

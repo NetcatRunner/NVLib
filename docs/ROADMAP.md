@@ -221,9 +221,9 @@ What it holds:
   it while the application runs, and keeping its state across the reload (with Reflection and Serializer)
 - Safety of a reload: a plugin that fails to load or to initialize leaves the previous version running
 
-### Threads
+### Concurrency
 
-Without a global pool or hidden threads; ThreadSanitizer joins the CI with the module.
+Threads, queues and parallel loops, without a global pool or hidden threads; ThreadSanitizer joins the CI with the module.
 
 - The thread's name, identifier and an interruptible `sleepFor()` (`ThisThread.hpp`)
 - The thread's affinity and priority

@@ -19,6 +19,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `NVLib::FileSystem::FileLock`, in `<NVLib/FileSystem/FileLock.hpp>`: a lock shared by processes through a file (`flock`), exclusive or shared (`NVLib::FileSystem::LockMode`), taken by `lock()`, which waits, or `tryLock()`, which gives `std::errc::operation_would_block` when another holder keeps it; released at the end of its scope, or by the system when the process ends, even by a crash. The lock file is created when missing and never removed; movable, not copyable.
 - `NVLib::FileSystem::TemporaryDirectory` and `TemporaryFile`, in `<NVLib/FileSystem/Temporary.hpp>`: a scratch directory or file, unique and private to the user (`0700`, `0600`), created atomically by `create()`, in the temporary folder or the one given, named by designated initializers (`TemporaryFile::create({.folder = output, .prefix = "report-", .suffix = ".json"})`, through `NVLib::FileSystem::TemporaryDirectoryOptions` and `TemporaryFileOptions`), and removed at the end of its scope, a directory with its content and without following symbolic links; movable, not copyable, and `release()` keeps it on disk. `TemporaryFile::persist()` renames the file atomically and durably over its destination, as `writeFileAtomic()` does, for a file written by any means (a stream, another library); on failure, the object keeps the file for another try.
 - `NVLib::FileSystem::MappedFile`, in `<NVLib/FileSystem/MappedFile.hpp>`: a file mapped read-only into memory, its bytes viewed in place without a copy through `bytes()` (`std::span<const std::byte>`) and `text()` (`std::string_view`), so that a large file is parsed with views (`NVLib::String::split(mapped->text(), "\n")`). `MappedFile::open()` gives a `std::expected<MappedFile, std::error_code>`; an empty file maps nothing and is valid; movable, not copyable, and unmapped at the end of its scope.
+- A `README.md` per module: its role, target, dependencies, headers and an example.
 
 ## [0.4.0] - 2026-12-12
 
@@ -38,7 +39,6 @@ NVTools becomes NVLib, a library of modules: Core, Hash, String and Maths, each 
 - The Hash module: `<NVLib/Hash/Hash.hpp>`, the target `NVLib::Hash`, and `NVLib::Hash::fnv1a()`, the 64-bit FNV-1a hash of a string.
 - Components of the CMake package, one per module: `find_package(NVLib CONFIG REQUIRED COMPONENTS String)` loads String with its dependencies; a component that is not installed fails the call, which names it and the installation; without components, every installed module and `NVLib::NVLib` are loaded.
 - The header of each module, `<NVLib/<Module>/<Module>.hpp>`, and `<NVLib/NVLib.hpp>`, which includes every module.
-- A `README.md` per module: its role, target, dependencies, headers and an example.
 
 ## [0.3.0] - 2026-12-09
 
