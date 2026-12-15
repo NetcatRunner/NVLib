@@ -5,6 +5,7 @@ add_executable(NVLibSystemTests
     MemoryTests.cpp
     PathsTests.cpp
     PlatformTests.cpp
+    TerminalTests.cpp
 )
 if(LINUX)
     target_sources(NVLibSystemTests PRIVATE Support.cpp)
