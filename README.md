@@ -52,8 +52,6 @@ Born from the need to stop rewriting the same boilerplate code across different 
 | 🗂️ [FileSystem](modules/FileSystem/README.md) | `NVLib::FileSystem` | Core, String | Whole files in one call, atomic writes, folders, glob patterns, memory-mapped files, locks shared by processes, temporary directories and files |
 | 📦 All | `NVLib::NVLib` | every module | Links every module; `<NVLib/NVLib.hpp>` includes them all |
 
-System and FileSystem come with 0.5.0, not released yet: until then, use them from `main` (`GIT_TAG main`).
-
 A module brings its dependencies with it: linking `NVLib::String` also links `NVLib::Hash` and `NVLib::Core`. Include one header (`<NVLib/String/Split.hpp>`), a module's header (`<NVLib/String/String.hpp>`), or `<NVLib/NVLib.hpp>` for everything.
 
 ## 🛠 Getting Started
@@ -66,7 +64,7 @@ Add NVLib to your `CMakeLists.txt` with FetchContent, and link the modules you u
 include(FetchContent)
 FetchContent_Declare(NVLib
     GIT_REPOSITORY https://github.com/NetcatRunner/NVLib.git
-    GIT_TAG v0.4.0
+    GIT_TAG v0.5.0
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(NVLib)
@@ -82,7 +80,7 @@ cmake --install build/release --prefix /path/to/install
 ```
 
 ```cmake
-find_package(NVLib 0.4 CONFIG REQUIRED COMPONENTS String Maths)   # with -DCMAKE_PREFIX_PATH=/path/to/install
+find_package(NVLib 0.5 CONFIG REQUIRED COMPONENTS String Maths)   # with -DCMAKE_PREFIX_PATH=/path/to/install
 target_link_libraries(my_app PRIVATE NVLib::String NVLib::Maths)
 ```
 
@@ -108,7 +106,7 @@ Here is a quick glimpse of how easy it is to use NVLib in your main application:
 #include <vector>
 
 int main() {
-    std::println("{}", NVLib::buildDescription());   // NVLib 0.4.0 (GCC, Release)
+    std::println("{}", NVLib::buildDescription());   // NVLib 0.5.0 (GCC, Release)
 
     const std::vector<std::string> words = {"alpha", "beta", "gamma"};
     std::println("{}", NVLib::String::join(words, ", "));        // alpha, beta, gamma

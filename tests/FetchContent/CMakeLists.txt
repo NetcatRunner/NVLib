@@ -5,7 +5,7 @@ project(NVLibConsumer LANGUAGES CXX)
 include(FetchContent)
 FetchContent_Declare(NVLib
     GIT_REPOSITORY https://github.com/NetcatRunner/NVLib.git
-    GIT_TAG v0.4.0
+    GIT_TAG v0.5.0
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(NVLib)

@@ -27,8 +27,8 @@ Every other module links Core: you rarely link it yourself.
 int main()
 {
     static_assert(NVLib::versionMajor() == 0);          // the headers, at compile time
-    std::println("{}", NVLib::versionString());         // e.g. 0.4.0
-    std::println("{}", NVLib::buildDescription());      // e.g. NVLib 0.4.0 (GCC, Release)
+    std::println("{}", NVLib::versionString());         // e.g. 0.5.0
+    std::println("{}", NVLib::buildDescription());      // e.g. NVLib 0.5.0 (GCC, Release)
 }
 ```
 
