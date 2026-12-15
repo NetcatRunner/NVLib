@@ -1,4 +1,5 @@
 add_executable(NVLibSystemTests
+    CpuTests.cpp
     EnvironmentTests.cpp
     PathsTests.cpp
     PlatformTests.cpp
