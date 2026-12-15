@@ -25,6 +25,7 @@ body:
         - [ ] `VERSION` in `project()` of `CMakeLists.txt`
         - [ ] `version-semver` in `vcpkg.json`
         - [ ] `CHANGELOG.md`: `[Unreleased]` becomes `[X.Y.Z] - YYYY-MM-DD`, with a new empty `[Unreleased]` above
+        - [ ] The version in the docs: `README.md`, `docs/ROADMAP.md`, `modules/Core/README.md`, `JoinExample.cpp`, `tests/FetchContent/`
         - [ ] Pull request `chore(release): vX.Y.Z` squash-merged
 
         ### Publish

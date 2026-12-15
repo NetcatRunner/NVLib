@@ -60,8 +60,8 @@ limit of a container. Loading a library goes to Plugin.
 
 ### FileSystem (0.5.0)
 
-What `std::filesystem` leaves out, without exceptions: whole files, folders, glob patterns, memory-mapped files, locks shared by
-processes, temporary files. Linux first, like System.
+What `std::filesystem` leaves out, without exceptions: whole files, folders, glob patterns, memory-mapped files, locks
+shared by processes, temporary files. Linux first, like System.
 
 - `readFile()`, `readFileBytes()`, `writeFile()`, `appendFile()`, `createFile()` and `writeFileAtomic()` (`File.hpp`)
 - `createDirectories()`, `directorySize()`, `clearDirectory()` (`Directory.hpp`)
@@ -70,7 +70,7 @@ processes, temporary files. Linux first, like System.
 - `MappedFile` (`MappedFile.hpp`)
 - `TemporaryDirectory`, `TemporaryFile` and `persist()` (`Temporary.hpp`)
 
-Later: file watching (inotify), `FileWatcher` (`Watch.hpp`, planned).
+Later: file watching, `FileWatcher` (inotify).
 
 ### Parser (0.6.0)
 

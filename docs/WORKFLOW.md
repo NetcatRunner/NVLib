@@ -11,7 +11,7 @@ Il suit les pratiques des bibliothèques C++ open source (fmt, spdlog, Catch2…
 
 | Objet | Ce que c'est | Exemple |
 |---|---|---|
-| **Milestone** | Une version planifiée : la liste de ce qu'elle contiendra | `v0.2.0` |
+| **Milestone** | Une version planifiée : la liste de ce qu'elle contiendra | `NVLib v0.2.0` |
 | **Issue** | Une tâche précise : un bug, une fonction, un réglage | #12 « Add String::split() » |
 | **Branche** | L'endroit où l'on code une issue, sans toucher à `main` | `feat/string/split` |
 | **Pull request (PR)** | La demande d'intégrer la branche dans `main`, vérifiée par la CI | « feat(string): add split() » |
@@ -61,11 +61,11 @@ Chaque version `0.x` apporte un thème cohérent. Par exemple :
 | `v0.x.0` | … |
 | `v1.0.0` | Revue complète de l'API, documentation, plateformes testées : on fige |
 
-**Ne crée que les 2 ou 3 prochains milestones.** Le reste de la roadmap peut rester une liste d'issues sans milestone.
+**Ne crée que les milestones de l'étape en cours**, jusqu'à la prochaine version majeure : la suite reste dans [ROADMAP.md](ROADMAP.md). Le titre est toujours `NVLib vX.Y.Z`.
 
 ```bash
 gh api repos/NetcatRunner/NVLib/milestones \
-  -f title="v0.1.0" \
+  -f title="NVLib v0.1.0" \
   -f description="String module (join, split, trim, case) + first release" \
   -f due_on="2026-12-31T23:59:59Z"
 ```
@@ -96,7 +96,7 @@ std::vector<std::string_view> split(std::string_view text, std::string_view sepa
 
 ```bash
 gh issue create --title "Add String::split()" \
-  --label enhancement --label module:string --milestone v0.1.0
+  --label enhancement --label module:string --milestone "NVLib v0.1.0"
 ```
 
 **Taille idéale :** entre une demi-journée et deux jours de travail. Au-delà, découpe-la en plusieurs issues.
@@ -128,7 +128,7 @@ Le nom suit le format **`<type>/<module>/<sujet>`**, tout en minuscules, avec de
 | `string`, `maths`, `hash`, `system`, `filesystem`, … | Un module de la lib : son dossier `modules/<Module>/` (headers, sources, tests, exemples, `CMakeLists.txt`, `README.md`) |
 | `core` | Le module Core (`Version`), dont dépend chaque module |
 | `cmake` | Le `CMakeLists.txt` racine, `modules/CMakeLists.txt` (la liste des modules), `cmake/`, `CMakePresets.json`, `vcpkg.json` |
-| `github` | `.github/` : CI, templates, Dependabot |
+| `github` | `.github/` : CI, templates |
 | `repo` | Docs et fichiers à la racine : README, CONTRIBUTING, `docs/`, `.clang-*` |
 | `release` | Les PR de release uniquement |
 
@@ -154,7 +154,7 @@ git switch -c feat/string/split
 
 ### Étape 3 : coder
 
-- Le header va dans `modules/String/include/NVLib/String/`, l'implémentation dans `modules/String/src/`, les tests dans `modules/String/tests/`, et un exemple dans `modules/String/examples/`. Chaque nouveau fichier s'ajoute, dans l'ordre alphabétique, au `CMakeLists.txt` de son dossier : le header à `modules/String/CMakeLists.txt`, la source à `src/CMakeLists.txt`, le test à `tests/CMakeLists.txt`, l'exemple à `examples/CMakeLists.txt`.
+- Le header va dans `modules/String/include/NVLib/String/`, l'implémentation dans `modules/String/src/`, les tests dans `modules/String/tests/`, et un exemple dans `modules/String/examples/`. Un nouveau header s'ajoute au header du module, `String.hpp`. Chaque nouveau `.cpp` s'ajoute, dans l'ordre alphabétique, au `CMakeLists.txt` de son dossier : la source à `src/CMakeLists.txt`, le test à `tests/CMakeLists.txt`, l'exemple à `examples/CMakeLists.txt`.
 - Commite aussi souvent que tu veux : ces commits seront fusionnés en un seul au merge. Ils peuvent donc être des étapes (`wip`, `add tests`…).
 - Ajoute la ligne dans le CHANGELOG :
   ```markdown
@@ -236,10 +236,6 @@ git push --force-with-lease     # sur TA branche uniquement : jamais sur main
 
 Ferme la PR avec un commentaire qui explique pourquoi, et supprime la branche. L'issue reste ouverte, ou se ferme avec le label `wontfix`.
 
-### Les PR de Dependabot
-
-Elles mettent à jour les actions GitHub. Si la CI est verte, fais un squash merge, sans plus de cérémonie.
-
 ---
 
 ## 6. Publier une version : tag et release
@@ -253,7 +249,7 @@ git switch main && git pull --ff-only
 git switch -c chore/release/v0.1.0
 ```
 
-Modifie trois fichiers :
+Modifie ces fichiers :
 
 1. **`CMakeLists.txt` :** `VERSION 0.1.0` dans `project()`.
 2. **`vcpkg.json` :** `"version-semver": "0.1.0"`.
@@ -266,6 +262,8 @@ Modifie trois fichiers :
    ### Added
    - ...
    ```
+   Ajoute aussi le lien de la version, tout en bas du fichier.
+4. **Le numéro de version dans les docs :** `README.md` (`GIT_TAG`, `find_package`), `docs/ROADMAP.md` (tableau « Released »), `modules/Core/README.md`, `modules/String/examples/JoinExample.cpp` et `tests/FetchContent/CMakeLists.txt`.
 
 ```bash
 git commit -am "chore(release): v0.1.0"
@@ -360,7 +358,7 @@ gh release create v1.0.0-rc.1 --title "NVLib 1.0.0-rc.1" --prerelease --generate
 | Quand | Quoi |
 |---|---|
 | **Chaque session** | `git pull` → une issue → branche → code + tests + CHANGELOG → PR → merge |
-| **Chaque semaine** | Trier les nouvelles issues (label, milestone ou pas), merger les PR de Dependabot, regarder l'avancement du milestone |
+| **Chaque semaine** | Trier les nouvelles issues (label, milestone ou pas), regarder l'avancement du milestone |
 | **Fin de milestone** | PR de release → tag → release GitHub → fermer le milestone → planifier le suivant |
 | **Avant la 1.0** | Milestone qualité, puis release candidates, puis `v1.0.0` |
 
@@ -390,6 +388,6 @@ git tag -a vX.Y.Z -m "NVLib X.Y.Z" && git push origin vX.Y.Z
 gh release create vX.Y.Z --title "NVLib X.Y.Z" --generate-notes
 
 # Voir où on en est
-gh issue list --milestone vX.Y.Z
+gh issue list --milestone "NVLib vX.Y.Z"
 gh pr list
 ```

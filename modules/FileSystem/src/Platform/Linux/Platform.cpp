@@ -1,4 +1,4 @@
-#include "Platform.hpp"
+#include "Platform/Platform.hpp"
 
 #include <NVLib/FileSystem/File.hpp>
 #include <NVLib/FileSystem/FileLock.hpp>
@@ -23,8 +23,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-// The implementation of Platform.hpp on POSIX, compiled on Linux, the system it is tested on. Every descriptor is opened
-// with O_CLOEXEC, so that a process started meanwhile by another thread never inherits it.
+// Every descriptor is opened with O_CLOEXEC, so that a process started meanwhile by another thread never inherits it.
 
 namespace NVLib::FileSystem::detail {
 

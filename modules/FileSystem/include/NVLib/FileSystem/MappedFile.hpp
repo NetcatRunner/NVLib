@@ -14,10 +14,9 @@
 
 namespace NVLib::FileSystem {
 
-    /// A file mapped read-only into memory: its bytes are viewed in place, without a copy, loaded page by page by the system
-    /// as they are read. To parse a large file with views: `String::split(mapped->text(), "\n")` copies nothing.
-    /// An empty file maps nothing and is valid; a file whose size the system does not report (`/proc`) maps as empty too:
-    /// read it with readFile(). Implemented on Linux; elsewhere, open() gives `std::errc::function_not_supported`.
+    /// A file mapped read-only into memory, to parse a large file without a copy: `String::split(mapped->text(), "\n")`.
+    /// An empty file is valid. A file whose size the system does not report (`/proc`) looks empty: read it with readFile().
+    /// Implemented on Linux; elsewhere, open() gives `std::errc::function_not_supported`.
     /// @warning The views of bytes() and text() live as long as the `MappedFile`.
     /// @warning If another process truncates the file meanwhile, reading past its new end raises `SIGBUS`: map files that
     /// do not change while they are read.

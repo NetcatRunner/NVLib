@@ -1,4 +1,4 @@
-#include "Platform.hpp"
+#include "Platform/Platform.hpp"
 
 #include <NVLib/FileSystem/FileLock.hpp>
 
@@ -10,8 +10,7 @@
 #include <string_view>
 #include <system_error>
 
-// The implementation of Platform.hpp on a system NVLib does not support yet: what needs the system gives
-// std::errc::function_not_supported. No file is ever opened, so the members of NativeFile are never called on an open one.
+// No file is ever opened, so the members of NativeFile are never called on an open one.
 
 // NOLINTBEGIN(readability-convert-member-functions-to-static): the members of NativeFile, which use the handle elsewhere
 namespace NVLib::FileSystem::detail {

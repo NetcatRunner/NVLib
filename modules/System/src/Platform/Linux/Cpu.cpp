@@ -60,7 +60,7 @@ namespace NVLib::System::detail {
     {
         std::optional<std::size_t> limit;
 
-        constexpr std::size_t kLastSize = 64;   // 65,536 CPU
+        constexpr std::size_t kLastSize = 64;   // 65,536 CPUs
         for (std::size_t size = 1; size <= kLastSize; size *= 2) {
             std::vector<cpu_set_t> mask(size);
             const std::size_t bytes = size * sizeof(cpu_set_t);
