@@ -1,5 +1,6 @@
 add_executable(NVLibHashTests
     Fnv1aTests.cpp
+    WyhashTests.cpp
 )
 target_link_libraries(NVLibHashTests PRIVATE NVLib::Hash NVLib::Flags GTest::gtest_main)
 gtest_discover_tests(NVLibHashTests DISCOVERY_MODE PRE_TEST PROPERTIES LABELS Hash)

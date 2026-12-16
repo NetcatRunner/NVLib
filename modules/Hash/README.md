@@ -13,12 +13,13 @@ Fast, non-cryptographic hashing: the same value on every platform, at compile ti
 
 | Header | What it gives |
 |---|---|
-| `<NVLib/Hash/Fnv1a.hpp>` | The FNV-1a hash of text or bytes: `fnv1a()` in 64 bits, `fnv1a32()` in 32 bits, the `Fnv1a` class for data in pieces, the `_hash` and `_hash32` literals |
+| `<NVLib/Hash/Fnv1a.hpp>` | The FNV-1a hash of text or bytes: `fnv1a()` in 64 bits, `fnv1a32()` in 32 bits, the `Fnv1a` class for data in pieces, the `_hash` and `_hash32` literals. For names and identifiers |
+| `<NVLib/Hash/Wyhash.hpp>` | `wyhash()`, a fast 64-bit hash of text or bytes, with an optional `Seed`. For files, long keys and large tables |
 
 ## Example
 
 ```cpp
-#include <NVLib/Hash/Fnv1a.hpp>
+#include <NVLib/Hash/Hash.hpp>
 
 #include <print>
 #include <string_view>
@@ -42,10 +43,13 @@ int main()
     // An identifier built in pieces, without joining them in a string.
     const auto id = NVLib::Hash::Fnv1a().update("textures").update("/").update("hero.png").value();
     std::println("{}", id == "textures/hero.png"_hash);   // true
+
+    // The key of a large content, in a cache or a file: the same on every platform.
+    std::println("{:#x}", NVLib::Hash::wyhash("the content of a file"));   // 0x8fe3592957039655
 }
 ```
 
 > [!WARNING]
-> FNV-1a does not resist chosen collisions: never use it for passwords, signatures, or a hash table fed by untrusted input.
+> These hashes do not resist chosen collisions: never use them for passwords, signatures, or a hash table fed by untrusted input.
 
 More in [`examples/`](examples) · [All the modules](../../README.md#-modules)
