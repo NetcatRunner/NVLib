@@ -1,0 +1,42 @@
+# 🧩 NVLib::Utility
+
+Small helpers of the language that every project rewrites: typed, `constexpr`, and at no cost at run time. They complete the standard library, and never wrap what it already gives.
+
+| | |
+|---|---|
+| **Target** | `NVLib::Utility`, header-only |
+| **Depends on** | `NVLib::Core` |
+| **Namespace** | `NVLib::Utility` |
+| **Everything** | `#include <NVLib/Utility/Utility.hpp>` |
+
+## Headers
+
+| Header | What it gives |
+|---|---|
+| `<NVLib/Utility/Flags.hpp>` | `Flags<E>`, a typed set of the values of an `enum class`, and `NVLIB_ENABLE_FLAGS`, which gives the enum its `\|`. For options, permissions, and the flags of a C API |
+
+## Example
+
+```cpp
+#include <NVLib/Utility/Utility.hpp>
+
+#include <cstdint>
+#include <print>
+#include <string_view>
+
+enum class Permission : std::uint8_t { Read = 1, Write = 2, Execute = 4 };
+NVLIB_ENABLE_FLAGS(Permission)
+
+void open(std::string_view path, NVLib::Utility::Flags<Permission> permissions)
+{
+    std::println("{}: {}", path, permissions.has(Permission::Write) ? "read and write" : "read only");
+}
+
+int main()
+{
+    open("save.dat", Permission::Read | Permission::Write);   // save.dat: read and write
+    open("readme.txt", Permission::Read);                     // readme.txt: read only
+}
+```
+
+More in [`examples/`](examples) · [All the modules](../../README.md#-modules)
