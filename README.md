@@ -45,7 +45,7 @@ Born from the need to stop rewriting the same boilerplate code across different 
 | Module | Target | Depends on | Highlights |
 |---|---|---|---|
 | ⚙️ [Core](modules/Core/README.md) | `NVLib::Core` | | The base of every module: version of the headers and of the binary, build description |
-| #️⃣ [Hash](modules/Hash/README.md) | `NVLib::Hash` | Core | FNV-1a hashing of text and bytes, at compile time or at run time, in 64 or 32 bits, at once or in pieces, and wyhash, fast on large data; the `_hash` literal to `switch` on strings; header-only |
+| #️⃣ [Hash](modules/Hash/README.md) | `NVLib::Hash` | Core | FNV-1a hashing of text and bytes, at compile time or at run time, in 64 or 32 bits, at once or in pieces, and wyhash, fast on large data; CRC-32 and CRC-32C checksums; the `_hash` literal to `switch` on strings; header-only |
 | 🔤 [String](modules/String/README.md) | `NVLib::String` | Core, Hash | ASCII character checks and case conversion, case-insensitive search and comparison, parse numbers and booleans, join strings and numbers, split on delimiters (views, strings or quote-aware), trim whitespace or any characters, replace substrings |
 | 🧮 [Maths](modules/Maths/README.md) | `NVLib::Maths` | Core | Mathematical constants, approximate comparison, scalar helpers, angles, checked and saturating integer arithmetic, integer functions, statistics, fixed-size vectors and matrices, 2D and 3D transforms and projections, quaternions, axis-aligned boxes, easing curves, a reproducible random number generator, `std::format` support |
 | 🖥️ [System](modules/System/README.md) | `NVLib::System` | Core, String | Platform of the build, environment variables, path of the executable, folders of the user, CPU, memory, host and terminal information |
