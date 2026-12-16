@@ -7,6 +7,12 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `NVLib::Hash::fnv1a()` of bytes (`std::span<const std::byte>`), in `<NVLib/Hash/Fnv1a.hpp>`: the same hash as the text of the same content.
+- `NVLib::Hash::fnv1a32()` and the `_hash32` literal of `NVLib::Hash::Literals`, in `<NVLib/Hash/Fnv1a.hpp>`: the 32-bit FNV-1a hash, for the formats with 32-bit identifiers.
+- `NVLib::Hash::Fnv1a`, in `<NVLib/Hash/Fnv1a.hpp>`: the hash of data that arrives in pieces, without joining them (`Fnv1a().update(folder).update("/").update(name).value()`).
+
 ## [0.5.0] - 2026-12-15
 
 Two new modules, System and FileSystem: the system a program runs on, and what `std::filesystem` leaves out.
