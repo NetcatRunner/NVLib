@@ -13,6 +13,7 @@ Fast, non-cryptographic hashes and checksums: the same value on every platform, 
 
 | Header | What it gives |
 |---|---|
+| `<NVLib/Hash/Combine.hpp>` | One hash from several: `hashCombine()` of two hashes, `mix()`, which spreads an integer, `hashValues()` and `hashRange()`, for the `std::hash` of your own types. For the key of a table made of several fields |
 | `<NVLib/Hash/Crc32.hpp>` | The checksums of text or bytes: `crc32()` (ZIP, gzip, PNG, Ethernet), `crc32c()` (iSCSI, ext4, Btrfs), the `Crc32` and `Crc32c` classes for data in pieces. To detect a corrupted file or packet |
 | `<NVLib/Hash/Fnv1a.hpp>` | The FNV-1a hash of text or bytes: `fnv1a()` in 64 bits, `fnv1a32()` in 32 bits, the `Fnv1a` class for data in pieces, the `_hash` and `_hash32` literals. For names and identifiers |
 | `<NVLib/Hash/Wyhash.hpp>` | `wyhash()`, a fast 64-bit hash of text or bytes, with an optional `Seed`. For files, long keys and large tables |
@@ -50,10 +51,15 @@ int main()
 
     // Its checksum, stored beside it, to detect later that it was corrupted.
     std::println("{:#x}", NVLib::Hash::crc32("the content of a file"));   // 0x2cbd85cb
+
+    // One hash from two, where the order counts: a name and a size.
+    std::println("{:#x}", NVLib::Hash::hashCombine("hero.png"_hash, 3));   // 0x5b9da3581e9e6575
 }
 ```
 
 > [!WARNING]
+> `hashValues()` and `hashRange()` go through `std::hash`, which changes with the standard library: never store their result.
+>
 > These hashes and checksums do not resist chosen collisions: never use them for passwords, signatures, or a hash table fed by untrusted input.
 
 More in [`examples/`](examples) · [All the modules](../../README.md#-modules)

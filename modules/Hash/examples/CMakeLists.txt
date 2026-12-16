@@ -1,4 +1,4 @@
-foreach(example IN ITEMS Crc32 Fnv1a Wyhash)
+foreach(example IN ITEMS Combine Crc32 Fnv1a Wyhash)
     add_executable(NVLibHash${example}Example ${example}Example.cpp)
     target_link_libraries(NVLibHash${example}Example PRIVATE NVLib::Hash NVLib::Flags)
 endforeach()
