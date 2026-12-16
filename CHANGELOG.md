@@ -17,6 +17,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `NVLib::Hash::Crc32` and `Crc32c`, in `<NVLib/Hash/Crc32.hpp>`: the same checksums of data that arrives in pieces, such as a large file read block by block (`Crc32().update(header).update(payload).value()`).
 - `NVLib::Hash::hashCombine()` and `mix()`, in `<NVLib/Hash/Combine.hpp>`: one hash from two, where the order counts, and an integer with its bits spread (SplitMix64). The same value on every platform, so it can be stored.
 - `NVLib::Hash::hashValues()` and `hashRange()`, in `<NVLib/Hash/Combine.hpp>`: the hash of several values or of a range, through their `std::hash` (the `Hashable` concept), to write the `std::hash` of a type in one line (`hashValues(tile.x, tile.y)`).
+- `NVLib::Hash::StringHash`, in `<NVLib/Hash/StringHash.hpp>`: looks up a `std::string_view` or a literal in a `std::unordered_map` or a `std::unordered_set` of `std::string` without allocating (`std::unordered_map<std::string, T, StringHash, std::equal_to<>>`).
 
 ## [0.5.0] - 2026-12-15
 

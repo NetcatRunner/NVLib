@@ -16,6 +16,7 @@ Fast, non-cryptographic hashes and checksums: the same value on every platform, 
 | `<NVLib/Hash/Combine.hpp>` | One hash from several: `hashCombine()` of two hashes, `mix()`, which spreads an integer, `hashValues()` and `hashRange()`, for the `std::hash` of your own types. For the key of a table made of several fields |
 | `<NVLib/Hash/Crc32.hpp>` | The checksums of text or bytes: `crc32()` (ZIP, gzip, PNG, Ethernet), `crc32c()` (iSCSI, ext4, Btrfs), the `Crc32` and `Crc32c` classes for data in pieces. To detect a corrupted file or packet |
 | `<NVLib/Hash/Fnv1a.hpp>` | The FNV-1a hash of text or bytes: `fnv1a()` in 64 bits, `fnv1a32()` in 32 bits, the `Fnv1a` class for data in pieces, the `_hash` and `_hash32` literals. For names and identifiers |
+| `<NVLib/Hash/StringHash.hpp>` | `StringHash`, the hash of a `std::unordered_map` or `std::unordered_set` of strings, to look up a `std::string_view` or a literal without allocating |
 | `<NVLib/Hash/Wyhash.hpp>` | `wyhash()`, a fast 64-bit hash of text or bytes, with an optional `Seed`. For files, long keys and large tables |
 
 ## Example
@@ -23,8 +24,11 @@ Fast, non-cryptographic hashes and checksums: the same value on every platform, 
 ```cpp
 #include <NVLib/Hash/Hash.hpp>
 
+#include <functional>
 #include <print>
+#include <string>
 #include <string_view>
+#include <unordered_set>
 
 using NVLib::Hash::Literals::operator""_hash;
 
@@ -54,6 +58,10 @@ int main()
 
     // One hash from two, where the order counts: a name and a size.
     std::println("{:#x}", NVLib::Hash::hashCombine("hero.png"_hash, 3));   // 0x5b9da3581e9e6575
+
+    // A table of strings, searched with a piece of text: no std::string is built.
+    const std::unordered_set<std::string, NVLib::Hash::StringHash, std::equal_to<>> commands = {"start", "stop"};
+    std::println("{}", commands.contains(std::string_view("stop now").substr(0, 4)));   // true
 }
 ```
 
