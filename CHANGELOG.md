@@ -20,6 +20,9 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `NVLib::Hash::StringHash`, in `<NVLib/Hash/StringHash.hpp>`: looks up a `std::string_view` or a literal in a `std::unordered_map` or a `std::unordered_set` of `std::string` without allocating (`std::unordered_map<std::string, T, StringHash, std::equal_to<>>`).
 - The Utility module, `NVLib::Utility`: small helpers of the language that every project rewrites. Header-only.
 - `NVLib::Utility::Flags`, in `<NVLib/Utility/Flags.hpp>`: a typed set of the values of an `enum class`, as small as the enum (`has()`, `hasAny()`, `set()`, `clear()`, `toggle()`, `raw()`). `NVLIB_ENABLE_FLAGS(Permission)` gives the enum its operators: `Permission::Read | Permission::Write`.
+- `NVLib::Utility::hasBit()`, `setBit()`, `clearBit()` and `toggleBit()`, in `<NVLib/Utility/Bits.hpp>`: one bit of an unsigned integer, by its index.
+- `NVLib::Utility::extractBits()`, `insertBits()` and `lowBits()`, in `<NVLib/Utility/Bits.hpp>`: a field of several bits inside an integer (`extractBits(header, {.offset = 28, .count = 4})`), without the shifts that are undefined behaviour.
+- `NVLib::Utility::setBits()`, in `<NVLib/Utility/Bits.hpp>`: the indexes of the bits set in an integer, as a range that jumps from one to the next.
 
 ## [0.5.0] - 2026-12-15
 

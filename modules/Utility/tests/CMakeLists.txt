@@ -1,4 +1,5 @@
 add_executable(NVLibUtilityTests
+    BitsTests.cpp
     FlagsTests.cpp
 )
 target_link_libraries(NVLibUtilityTests PRIVATE NVLib::Utility NVLib::Flags GTest::gtest_main)

@@ -1,4 +1,4 @@
-foreach(example IN ITEMS Flags)
+foreach(example IN ITEMS Bits Flags)
     add_executable(NVLibUtility${example}Example ${example}Example.cpp)
     target_link_libraries(NVLibUtility${example}Example PRIVATE NVLib::Utility NVLib::Flags)
 endforeach()
