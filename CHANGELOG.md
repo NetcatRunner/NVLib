@@ -12,6 +12,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `NVLib::Hash::fnv1a()` of bytes (`std::span<const std::byte>`), in `<NVLib/Hash/Fnv1a.hpp>`: the same hash as the text of the same content.
 - `NVLib::Hash::fnv1a32()` and the `_hash32` literal of `NVLib::Hash::Literals`, in `<NVLib/Hash/Fnv1a.hpp>`: the 32-bit FNV-1a hash, for the formats with 32-bit identifiers.
 - `NVLib::Hash::Fnv1a`, in `<NVLib/Hash/Fnv1a.hpp>`: the hash of data that arrives in pieces, without joining them (`Fnv1a().update(folder).update("/").update(name).value()`).
+- `NVLib::Hash::wyhash()`, in `<NVLib/Hash/Wyhash.hpp>`: a fast 64-bit hash of text or bytes, for files, long keys and large tables, with an optional seed (`wyhash(url, Seed{42})`). It is wyhash final version 4.3, the same value on every platform, at compile time and at run time, so it can be stored.
 
 ## [0.5.0] - 2026-12-15
 
