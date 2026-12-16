@@ -1,6 +1,6 @@
 # #️⃣ NVLib::Hash
 
-Fast, non-cryptographic hashing: the same value on every platform, at compile time and at run time.
+Fast, non-cryptographic hashes and checksums: the same value on every platform, at compile time and at run time.
 
 | | |
 |---|---|
@@ -13,6 +13,7 @@ Fast, non-cryptographic hashing: the same value on every platform, at compile ti
 
 | Header | What it gives |
 |---|---|
+| `<NVLib/Hash/Crc32.hpp>` | The checksums of text or bytes: `crc32()` (ZIP, gzip, PNG, Ethernet), `crc32c()` (iSCSI, ext4, Btrfs), the `Crc32` and `Crc32c` classes for data in pieces. To detect a corrupted file or packet |
 | `<NVLib/Hash/Fnv1a.hpp>` | The FNV-1a hash of text or bytes: `fnv1a()` in 64 bits, `fnv1a32()` in 32 bits, the `Fnv1a` class for data in pieces, the `_hash` and `_hash32` literals. For names and identifiers |
 | `<NVLib/Hash/Wyhash.hpp>` | `wyhash()`, a fast 64-bit hash of text or bytes, with an optional `Seed`. For files, long keys and large tables |
 
@@ -46,10 +47,13 @@ int main()
 
     // The key of a large content, in a cache or a file: the same on every platform.
     std::println("{:#x}", NVLib::Hash::wyhash("the content of a file"));   // 0x8fe3592957039655
+
+    // Its checksum, stored beside it, to detect later that it was corrupted.
+    std::println("{:#x}", NVLib::Hash::crc32("the content of a file"));   // 0x2cbd85cb
 }
 ```
 
 > [!WARNING]
-> These hashes do not resist chosen collisions: never use them for passwords, signatures, or a hash table fed by untrusted input.
+> These hashes and checksums do not resist chosen collisions: never use them for passwords, signatures, or a hash table fed by untrusted input.
 
 More in [`examples/`](examples) · [All the modules](../../README.md#-modules)
