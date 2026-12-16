@@ -13,7 +13,7 @@ Fast, non-cryptographic hashing: the same value on every platform, at compile ti
 
 | Header | What it gives |
 |---|---|
-| `<NVLib/Hash/Fnv1a.hpp>` | `fnv1a()`, the 64-bit FNV-1a hash of a string, and the `_hash` literal |
+| `<NVLib/Hash/Fnv1a.hpp>` | The FNV-1a hash of text or bytes: `fnv1a()` in 64 bits, `fnv1a32()` in 32 bits, the `Fnv1a` class for data in pieces, the `_hash` and `_hash32` literals |
 
 ## Example
 
@@ -38,6 +38,10 @@ int main()
 {
     run("start");   // starting
     run("jump");    // unknown command: jump
+
+    // An identifier built in pieces, without joining them in a string.
+    const auto id = NVLib::Hash::Fnv1a().update("textures").update("/").update("hero.png").value();
+    std::println("{}", id == "textures/hero.png"_hash);   // true
 }
 ```
 

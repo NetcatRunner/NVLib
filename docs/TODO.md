@@ -134,7 +134,7 @@ Bytes as text, and back. Strict decoding: invalid text gives `std::nullopt`, nev
   (`Base32.hpp`)
 - [ ] `hexDump()`: bytes shown as offsets, hexadecimal and text, to debug a file or a protocol (`HexDump.hpp`)
 
-Hexadecimal and Base64 are already specified in #83, planned in String for Crypto: the issue moves here.
+Hexadecimal and Base64 (#144) were first planned in String, for Crypto.
 
 Later: parsing a whole URL.
 

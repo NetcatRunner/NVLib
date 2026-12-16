@@ -60,7 +60,7 @@ tested by the CI; on another system the functions compile and report `std::errc:
 - `isTerminal()`, `terminalSize()`, `supportsColor()` (`Terminal.hpp`)
 
 Later: launching a process (a real `Process` API, since `system()` and `popen()` are forbidden), signals, the memory
-limit of a container. Loading a library goes to Plugin. (and signal)
+limit of a container. Loading a library goes to Plugin.
 
 ### FileSystem (0.5.0)
 
@@ -177,7 +177,8 @@ Concurrency.
 ## 2.0.0 — Fission
 
 The tools of a larger application: describing its types, saving and loading them, extending it at run time, and using
-every core of the machine. The order of the modules is not fixed yet; they arrive in the `1.x` minor versions.
+every core of the machine. The modules arrive in the `1.x` minor versions: Concurrency is planned first, in `1.1.0`;
+the order of the others is not fixed yet.
 
 ### Reflection
 
