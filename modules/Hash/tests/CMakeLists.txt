@@ -1,4 +1,5 @@
 add_executable(NVLibHashTests
+    CombineTests.cpp
     Crc32Tests.cpp
     Fnv1aTests.cpp
     WyhashTests.cpp
