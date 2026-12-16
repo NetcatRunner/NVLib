@@ -13,6 +13,7 @@ Small helpers of the language that every project rewrites: typed, `constexpr`, a
 
 | Header | What it gives |
 |---|---|
+| `<NVLib/Utility/Bits.hpp>` | Beside `<bit>`: `hasBit()`, `setBit()`, `clearBit()`, `toggleBit()`; `extractBits()`, `insertBits()` and `lowBits()` for a field of several bits; `setBits()`, the indexes of the bits set. For network headers, registers and masks |
 | `<NVLib/Utility/Flags.hpp>` | `Flags<E>`, a typed set of the values of an `enum class`, and `NVLIB_ENABLE_FLAGS`, which gives the enum its `\|`. For options, permissions, and the flags of a C API |
 
 ## Example
@@ -36,6 +37,13 @@ int main()
 {
     open("save.dat", Permission::Read | Permission::Write);   // save.dat: read and write
     open("readme.txt", Permission::Read);                     // readme.txt: read only
+
+    // The version of an IPv4 header: 4 bits from the bit 28.
+    std::println("{}", NVLib::Utility::extractBits(0x4500003Cu, {.offset = 28, .count = 4}));   // 4
+
+    // The indexes of the bits set in a mask.
+    for (const unsigned index : NVLib::Utility::setBits(0b1010u))
+        std::println("{}", index);   // 1, then 3
 }
 ```
 
