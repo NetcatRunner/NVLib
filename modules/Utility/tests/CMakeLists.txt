@@ -3,6 +3,7 @@ add_executable(NVLibUtilityTests
     BitFieldTests.cpp
     BitsTests.cpp
     FlagsTests.cpp
+    ScopeGuardTests.cpp
     StrongTypeTests.cpp
 )
 target_link_libraries(NVLibUtilityTests PRIVATE NVLib::Utility NVLib::Flags GTest::gtest_main)
