@@ -18,12 +18,13 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `NVLib::Hash::hashCombine()` and `mix()`, in `<NVLib/Hash/Combine.hpp>`: one hash from two, where the order counts, and an integer with its bits spread (SplitMix64). The same value on every platform, so it can be stored.
 - `NVLib::Hash::hashValues()` and `hashRange()`, in `<NVLib/Hash/Combine.hpp>`: the hash of several values or of a range, through their `std::hash` (the `Hashable` concept), to write the `std::hash` of a type in one line (`hashValues(tile.x, tile.y)`).
 - `NVLib::Hash::StringHash`, in `<NVLib/Hash/StringHash.hpp>`: looks up a `std::string_view` or a literal in a `std::unordered_map` or a `std::unordered_set` of `std::string` without allocating (`std::unordered_map<std::string, T, StringHash, std::equal_to<>>`).
-- The Utility module, `NVLib::Utility`: typed flags, bit manipulation and packed bit fields. Header-only.
+- The Utility module, `NVLib::Utility`: typed flags, bit manipulation, packed bit fields and alignment. Header-only.
 - `NVLib::Utility::Flags`, in `<NVLib/Utility/Flags.hpp>`: a typed set of flags over an `enum class`, as small as the enum (`has()`, `hasAny()`, `set()`, `clear()`, `toggle()`, `raw()`). `NVLIB_ENABLE_FLAGS(Permission)` gives the enum its operators: `Permission::Read | Permission::Write`.
 - `NVLib::Utility::hasBit()`, `setBit()`, `clearBit()` and `toggleBit()`, in `<NVLib/Utility/Bits.hpp>`: one bit of an unsigned integer, by its index.
 - `NVLib::Utility::extractBits()`, `insertBits()` and `lowBits()`, in `<NVLib/Utility/Bits.hpp>`: a range of bits inside an integer (`extractBits(header, {.offset = 28, .count = 4})`), without the shifts that are undefined behaviour.
 - `NVLib::Utility::setBits()`, in `<NVLib/Utility/Bits.hpp>`: the indexes of the set bits of an integer, as a range that visits only those.
 - `NVLib::Utility::BitField`, in `<NVLib/Utility/BitField.hpp>`: a named bit field packed in an integer, read with `get()` and written with `with()`, with the same layout on every compiler: sort keys, identifiers, packed messages.
+- `NVLib::Utility::alignUp()`, `alignDown()`, `paddingTo()` and `isAligned()`, in `<NVLib/Utility/Align.hpp>`: a size, an offset or an address rounded to a power of two (`alignUp(sizeof(Uniforms), 256)`), with the alignment in the type of the value, so a 64-bit offset keeps its high bits.
 
 ## [0.5.0] - 2026-12-15
 

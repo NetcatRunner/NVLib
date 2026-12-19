@@ -13,6 +13,7 @@ Small helpers of the language that every project rewrites: typed, `constexpr`, a
 
 | Header | What it gives |
 |---|---|
+| `<NVLib/Utility/Align.hpp>` | `alignUp()`, `alignDown()`, `paddingTo()` and `isAligned()`: a size, an offset or an address rounded to a power of two, in the type of the value. For allocators, GPU buffers, mapped files and binary formats |
 | `<NVLib/Utility/BitField.hpp>` | `BitField`, a named bit field packed in an integer, with the same layout on every compiler. For sort keys, identifiers and packed messages |
 | `<NVLib/Utility/Bits.hpp>` | Beside `<bit>`: `hasBit()`, `setBit()`, `clearBit()`, `toggleBit()`; `extractBits()`, `insertBits()` and `lowBits()` for a range of bits; `setBits()`, to iterate over the set bits. For network headers, registers and masks |
 | `<NVLib/Utility/Flags.hpp>` | `Flags<E>`, a typed set of flags over an `enum class`, and `NVLIB_ENABLE_FLAGS`, which gives the enum `\|` and `~`. For options, permissions and the flags of a C API |
