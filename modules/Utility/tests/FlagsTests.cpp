@@ -22,14 +22,14 @@ namespace {
     };
     NVLIB_ENABLE_FLAGS(Window::Style)
 
-    /// Up to the last bit of 64.
+    /// Uses the last bit of a 64-bit type.
     enum class Component : std::uint64_t { Position = 1, Last = 1ULL << 63 };
     NVLIB_ENABLE_FLAGS(Component)
 
     /// An enum that did not ask for the operators.
     enum class Plain : std::uint8_t { A = 1, B = 2 };
 
-    /// Two enums that FlagEnum refuses: the default underlying type is int, which is signed.
+    /// Two enums that FlagEnum refuses: one with the default underlying type, `int`, and one unscoped.
     enum class Signed { A = 1 };
     enum Unscoped : std::uint8_t { Loose = 1 };   // NOLINT(cppcoreguidelines-use-enum-class): what is tested
 
@@ -37,7 +37,7 @@ namespace {
 
     constexpr std::uint8_t kAll = 7;
 
-    /// The bits of a set given by the caller, to prove that one flag is accepted too.
+    /// Takes a set, to prove that a single flag converts to one.
     constexpr std::uint8_t rawOf(Permissions permissions) { return permissions.raw(); }
 
     template <typename Left, typename Right>
@@ -164,7 +164,7 @@ TEST(UtilityFlagsTests, RemovesWithTheComplement)
     constexpr Permissions kReadWrite = Permission::ReadWrite;
     EXPECT_EQ(kReadWrite & ~Permission::Write, Permission::Read);
     EXPECT_EQ(kReadWrite & ~(Permission::Read | Permission::Write), Permissions());
-    EXPECT_EQ((~Permission::Read).raw(), 0xFE);   // every bit of the type, those without a name included
+    EXPECT_EQ((~Permission::Read).raw(), 0xFE);   // every bit flipped, unnamed ones included
     EXPECT_EQ(~~kReadWrite, kReadWrite);
 }
 

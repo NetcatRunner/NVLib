@@ -21,7 +21,7 @@ int main()
     std::println("version {}, {} bytes", Utility::extractBits(kHeader, kVersion), Utility::extractBits(kHeader, kTotalLength));   // version 4, 60 bytes
     std::println("{:#x}", Utility::insertBits(kHeader, kTotalLength, kLargestPacket));   // 0x450005dc
 
-    // The components of an entity, one bit each: only those it has are visited.
+    // One bit per component of an entity: only the set ones are visited.
     constexpr std::array<std::string_view, 4> kComponents = {"position", "velocity", "sprite", "sound"};
     std::uint64_t mask = 0;
     mask = Utility::setBit(mask, 0);
@@ -34,7 +34,7 @@ int main()
     mask = Utility::toggleBit(Utility::clearBit(mask, 0), 3);
     std::println("{:#b}", mask);   // 0b1100
 
-    // The lowest bits of an address: its offset in a page of 4096 bytes.
+    // The offset of an address in a 4096-byte page: its 12 lowest bits.
     constexpr std::uint32_t kAddress = 0x12345;
     constexpr unsigned kPageBits = 12;
     std::println("{:#x}", kAddress & Utility::lowBits<std::uint32_t>(kPageBits));   // 0x345
