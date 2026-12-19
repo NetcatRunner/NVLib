@@ -17,6 +17,7 @@ Small helpers of the language that every project rewrites: typed, `constexpr`, a
 | `<NVLib/Utility/BitField.hpp>` | `BitField`, a named bit field packed in an integer, with the same layout on every compiler. For sort keys, identifiers and packed messages |
 | `<NVLib/Utility/Bits.hpp>` | Beside `<bit>`: `hasBit()`, `setBit()`, `clearBit()`, `toggleBit()`; `extractBits()`, `insertBits()` and `lowBits()` for a range of bits; `setBits()`, to iterate over the set bits. For network headers, registers and masks |
 | `<NVLib/Utility/Flags.hpp>` | `Flags<E>`, a typed set of flags over an `enum class`, and `NVLIB_ENABLE_FLAGS`, which gives the enum `\|` and `~`. For options, permissions and the flags of a C API |
+| `<NVLib/Utility/StrongType.hpp>` | `StrongType<T, Tag>`, a `T` with a type of its own, at no cost: compared, ordered and hashed like `T`, never mixed with another. For identifiers that cannot be swapped |
 
 ## Example
 
