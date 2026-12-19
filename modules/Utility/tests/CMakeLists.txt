@@ -1,4 +1,5 @@
 add_executable(NVLibUtilityTests
+    AlignTests.cpp
     BitFieldTests.cpp
     BitsTests.cpp
     FlagsTests.cpp
