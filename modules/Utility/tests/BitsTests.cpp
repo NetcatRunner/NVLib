@@ -16,24 +16,24 @@ namespace Utility = NVLib::Utility;
 
 namespace {
 
-    // The death tests need assert(): without it, the call they make is undefined behaviour (a shift by too many bits).
+    // The death tests need assert(): without it, their calls are undefined behaviour (a shift by too many bits).
 #ifdef NDEBUG
     constexpr bool kAssertsEnabled = false;
 #else
     constexpr bool kAssertsEnabled = true;
 #endif
 
-    /// The first 32 bits of an IPv4 header: version 4, 5 words of header, 60 bytes in all.
+    /// The first 32 bits of an IPv4 header: version 4, a header of 5 words, 60 bytes in all.
     constexpr std::uint32_t kIpv4 = 0x4500003C;
     constexpr Utility::BitRange kVersion{.offset = 28, .count = 4};
     constexpr Utility::BitRange kLength{.offset = 0, .count = 16};
 
-    constexpr std::uint32_t kMask = 0b10110;   // the bits 1, 2 and 4
+    constexpr std::uint32_t kMask = 0b10110;   // bits 1, 2 and 4
     constexpr std::uint64_t kLastBit = 1ULL << 63;
 
     using Indexes = std::vector<unsigned>;
 
-    /// The indexes of the bits set in `value`, through setBits().
+    /// The indexes of the set bits of `value`, through setBits().
     template <typename T>
     Indexes indexesOf(T value)
     {
@@ -182,7 +182,7 @@ TEST(UtilityBitsTests, ARangePastTheEndOrAFieldTooLargeIsAnAssert)
     EXPECT_DEATH(static_cast<void>(Utility::lowBits<std::uint8_t>(9)), "more bits than the integer has");
     EXPECT_DEATH(static_cast<void>(Utility::extractBits(kIpv4, {.offset = 28, .count = 5})), "past the end");
     EXPECT_DEATH(static_cast<void>(Utility::extractBits(kIpv4, {.offset = 33, .count = 0})), "past the end");
-    EXPECT_DEATH(static_cast<void>(Utility::extractBits(kIpv4, {.offset = kHuge, .count = 2})), "past the end");   // offset + count is 1
+    EXPECT_DEATH(static_cast<void>(Utility::extractBits(kIpv4, {.offset = kHuge, .count = 2})), "past the end");   // offset + count wraps to 1
     EXPECT_DEATH(static_cast<void>(Utility::insertBits(kIpv4, {.offset = 28, .count = 5}, 1U)), "past the end");
     EXPECT_DEATH(static_cast<void>(Utility::insertBits(kIpv4, kVersion, 16U)), "does not fit");
     EXPECT_DEATH(static_cast<void>(Utility::insertBits(kIpv4, {.offset = 0, .count = 0}, 1U)), "does not fit");

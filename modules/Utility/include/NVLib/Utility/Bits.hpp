@@ -1,5 +1,5 @@
 /// @file
-/// @brief The bits of an unsigned integer: one bit by its index, a field of several bits, and the indexes of the bits set.
+/// @brief Bit manipulation on unsigned integers: single bits, bit ranges, and iteration over the set bits.
 #pragma once
 
 #include <bit>
@@ -12,11 +12,11 @@
 
 namespace NVLib::Utility {
 
-    /// An unsigned integer type, but not `bool`: shifting a signed integer is a source of bugs, so an `int` does not compile.
+    /// An unsigned integer type other than `bool`. Signed types are refused: shifting them is error-prone.
     template <typename T>
     concept UnsignedInteger = std::unsigned_integral<T> && !std::same_as<T, bool>;
 
-    /// A field inside an integer: `count` bits from the bit `offset`, 0 being the lowest one.
+    /// `count` bits of an integer, starting at bit `offset` (bit 0 is the lowest).
     struct BitRange final {
         unsigned offset = 0;
         unsigned count = 0;
@@ -27,7 +27,7 @@ namespace NVLib::Utility {
         template <UnsignedInteger T>
         inline constexpr unsigned kBitCount = std::numeric_limits<T>::digits;
 
-        /// The integer with the bit `index` alone.
+        /// The mask with only bit `index` set.
         template <UnsignedInteger T>
         [[nodiscard]] constexpr T bitAt(unsigned index) noexcept
         {
@@ -35,14 +35,14 @@ namespace NVLib::Utility {
             return static_cast<T>(T{1} << index);
         }
 
-        /// Whether `range` holds in a `T`, without computing its end, which could overflow.
+        /// Whether `range` fits in a `T`, checked without computing `offset + count`, which could overflow.
         template <UnsignedInteger T>
         [[nodiscard]] constexpr bool holds(BitRange range) noexcept
         {
             return range.offset <= kBitCount<T> && range.count <= kBitCount<T> - range.offset;
         }
 
-        /// Walks over the indexes of the bits set: the state is the bits that are left, so the end is 0.
+        /// Iterates over the indexes of the set bits. Its state is the bits left, so the end iterator holds 0.
         template <UnsignedInteger T>
         class SetBitIterator final {
         public:
@@ -57,7 +57,7 @@ namespace NVLib::Utility {
 
             constexpr SetBitIterator& operator++() noexcept
             {
-                _bits = static_cast<T>(_bits & (_bits - 1));   // without its lowest bit set
+                _bits = static_cast<T>(_bits & (_bits - 1));   // clears the lowest set bit
                 return *this;
             }
 
@@ -76,33 +76,33 @@ namespace NVLib::Utility {
     }
 
     /// @name One bit
-    /// By its index, 0 for the lowest one. The result is the new value, of the same type; the argument does not change:
-    /// `mask = setBit(mask, 3)`. An index beyond the last bit is an `assert`. Counting the bits, rotating them, the powers of two
-    /// and the byte order are in `<bit>`: `std::popcount()`, `std::rotl()`, `std::bit_ceil()`, `std::byteswap()`.
+    /// Bit `index`, 0 being the lowest. The functions return the new value and leave the argument unchanged:
+    /// `mask = setBit(mask, 3)`. An index past the last bit is an `assert`. For counting, rotating, powers of two and byte
+    /// order, use `<bit>`: `std::popcount()`, `std::rotl()`, `std::bit_ceil()`, `std::byteswap()`.
     /// @{
 
-    /// Whether the bit `index` of `value` is set.
+    /// Whether bit `index` of `value` is set.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr bool hasBit(T value, unsigned index) noexcept
     {
         return (value & detail::bitAt<T>(index)) != 0;
     }
 
-    /// `value` with the bit `index` set.
+    /// `value` with bit `index` set.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr T setBit(T value, unsigned index) noexcept
     {
         return static_cast<T>(value | detail::bitAt<T>(index));
     }
 
-    /// `value` with the bit `index` at 0.
+    /// `value` with bit `index` cleared.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr T clearBit(T value, unsigned index) noexcept
     {
         return static_cast<T>(value & ~detail::bitAt<T>(index));
     }
 
-    /// `value` with the bit `index` inverted.
+    /// `value` with bit `index` flipped.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr T toggleBit(T value, unsigned index) noexcept
     {
@@ -111,22 +111,22 @@ namespace NVLib::Utility {
 
     /// @}
 
-    /// @name A field of several bits
-    /// To read and write the fields of a network header, a register or a compressed format. A range that goes past the end of the
-    /// integer is an `assert`; one of 0 bits is valid, and empty.
+    /// @name Bit ranges
+    /// For the fields of a network header, a hardware register or a packed format. A range past the end of the integer is an
+    /// `assert`; an empty range (`count` 0) is valid.
     /// @{
 
-    /// The integer whose `count` lowest bits are set: `lowBits<std::uint8_t>(3)` is `0b111`. From 0 to every bit of `T`.
+    /// The mask of the `count` lowest bits, `count` from 0 to the width of `T`: `lowBits<std::uint8_t>(3)` is `0b111`.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr T lowBits(unsigned count) noexcept
     {
         assert(count <= detail::kBitCount<T> && "lowBits(): more bits than the integer has");
         if (count == 0)
-            return 0;   // the shift below would be by every bit, which is undefined
+            return 0;   // a shift by the full width is undefined
         return static_cast<T>(std::numeric_limits<T>::max() >> (detail::kBitCount<T> - count));
     }
 
-    /// The field `range` of `value`: `extractBits(header, {.offset = 28, .count = 4})` is the version of an IPv4 header.
+    /// The bits of `value` in `range`, shifted down: `extractBits(header, {.offset = 28, .count = 4})` is the IPv4 version.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr T extractBits(T value, BitRange range) noexcept
     {
@@ -136,7 +136,7 @@ namespace NVLib::Utility {
         return static_cast<T>((value >> range.offset) & lowBits<T>(range.count));
     }
 
-    /// `value` with `field` in `range`, and the other bits as they were. A `field` that does not fit in the range is an `assert`.
+    /// `value` with `field` written into `range`, the other bits unchanged. A `field` that does not fit is an `assert`.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr T insertBits(T value, BitRange range, T field) noexcept
     {
@@ -150,13 +150,12 @@ namespace NVLib::Utility {
 
     /// @}
 
-    /// The indexes of the bits set, from the lowest: `setBits(0b1010u)` gives 1, 3. It jumps from one to the next, so it costs the
-    /// number of bits set, not the size of `T`:
+    /// The indexes of the set bits, lowest first: `setBits(0b1010u)` gives 1, 3. One step per set bit, not per bit of `T`:
     /// ```cpp
     /// for (const unsigned component : setBits(entity.mask))
     ///     storages[component].remove(entity);
     /// ```
-    /// The range holds a copy of `value`, and works in a pipeline: `setBits(mask) | std::views::transform(nameOf)`.
+    /// The range holds a copy of `value`, and composes with views: `setBits(mask) | std::views::transform(nameOf)`.
     template <UnsignedInteger T>
     [[nodiscard]] constexpr std::ranges::subrange<detail::SetBitIterator<T>> setBits(T value) noexcept
     {

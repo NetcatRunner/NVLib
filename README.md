@@ -50,7 +50,7 @@ Born from the need to stop rewriting the same boilerplate code across different 
 | 🧮 [Maths](modules/Maths/README.md) | `NVLib::Maths` | Core | Mathematical constants, approximate comparison, scalar helpers, angles, checked and saturating integer arithmetic, integer functions, statistics, fixed-size vectors and matrices, 2D and 3D transforms and projections, quaternions, axis-aligned boxes, easing curves, a reproducible random number generator, `std::format` support |
 | 🖥️ [System](modules/System/README.md) | `NVLib::System` | Core, String | Platform of the build, environment variables, path of the executable, folders of the user, CPU, memory, host and terminal information |
 | 🗂️ [FileSystem](modules/FileSystem/README.md) | `NVLib::FileSystem` | Core, String | Whole files in one call, atomic writes, folders, glob patterns, memory-mapped files, locks shared by processes, temporary directories and files |
-| 🧩 [Utility](modules/Utility/README.md) | `NVLib::Utility` | Core | Small helpers of the language: typed sets of flags over an `enum class`, the bits and the fields of an integer; header-only |
+| 🧩 [Utility](modules/Utility/README.md) | `NVLib::Utility` | Core | Typed flags over an `enum class`, bit manipulation, and named bit fields packed in one integer; header-only |
 | 📦 All | `NVLib::NVLib` | every module | Links every module; `<NVLib/NVLib.hpp>` includes them all |
 
 A module brings its dependencies with it: linking `NVLib::String` also links `NVLib::Hash` and `NVLib::Core`. Include one header (`<NVLib/String/Split.hpp>`), a module's header (`<NVLib/String/String.hpp>`), or `<NVLib/NVLib.hpp>` for everything.
