@@ -27,6 +27,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `NVLib::Utility::alignUp()`, `alignDown()`, `paddingTo()` and `isAligned()`, in `<NVLib/Utility/Align.hpp>`: a size, an offset or an address rounded to a power of two (`alignUp(sizeof(Uniforms), 256)`), with the alignment in the type of the value, so a 64-bit offset keeps its high bits.
 - `NVLib::Utility::StrongType`, in `<NVLib/Utility/StrongType.hpp>`: a `T` with a type of its own, at no cost (`using UserId = StrongType<std::uint64_t, struct UserTag>`): nothing converts implicitly, it compares and orders like `T`, and it is a key of `std::map` and `std::unordered_map`.
 - `NVLib::Utility::ScopeGuard` and `NVLIB_DEFER`, in `<NVLib/Utility/ScopeGuard.hpp>`: a function run at the end of the scope, whatever the `return` taken, unless `release()` was called (`ScopeGuard removeRow{[&] { table.remove(row); }}`), and `NVLIB_DEFER { SDL_DestroyWindow(window); };` for a cleanup that always runs. Without allocation.
+- The Memory module, `NVLib::Memory`: allocators for code that cannot afford the general one. Header-only.
+- `NVLib::Memory::LinearAllocator`, in `<NVLib/Memory/LinearAllocator.hpp>`: allocations in the caller's buffer, without touching the heap (`scratch.createArray<float>(512)`), at any alignment, freed all at once with `reset()` or back to a marker with `rewind()`. A request that does not fit returns `nullptr` or `std::nullopt` and changes nothing; `create()` and `createArray()` accept only types without a destructor (`ArenaObject`). Under AddressSanitizer, reading a freed object stops the program.
 
 ## [0.5.0] - 2026-12-15
 
