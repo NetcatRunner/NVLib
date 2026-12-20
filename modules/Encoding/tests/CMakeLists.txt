@@ -1,0 +1,6 @@
+add_executable(NVLibEncodingTests
+    Base64Tests.cpp
+    HexTests.cpp
+)
+target_link_libraries(NVLibEncodingTests PRIVATE NVLib::Encoding NVLib::Flags GTest::gtest_main)
+gtest_discover_tests(NVLibEncodingTests DISCOVERY_MODE PRE_TEST PROPERTIES LABELS Encoding)

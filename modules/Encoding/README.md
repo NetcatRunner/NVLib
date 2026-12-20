@@ -1,0 +1,54 @@
+# 🔣 NVLib::Encoding
+
+Bytes as text, and back: a digest or a key in hexadecimal, a MAC address, binary data in JSON, an HTTP Basic header, a token in a URL. Decoding is strict: what the specification does not allow is refused, never guessed. Everything is `constexpr`, without locale.
+
+| | |
+|---|---|
+| **Target** | `NVLib::Encoding`, header-only |
+| **Depends on** | `NVLib::Core` |
+| **Namespace** | `NVLib::Encoding` |
+| **Everything** | `#include <NVLib/Encoding/Encoding.hpp>` |
+
+## Headers
+
+| Header | What it gives |
+|---|---|
+| `<NVLib/Encoding/Base64.hpp>` | `toBase64()` and `fromBase64()`, the Base64 of RFC 4648: the standard alphabet with padding, or the URL-safe one without (`Base64Alphabet::Url`). Decoding refuses the other alphabet, whitespace, a wrong padding and non-zero trailing bits. For JSON, HTTP headers and tokens |
+| `<NVLib/Encoding/Hex.hpp>` | `toHex()`, `fromHex()` and `fromHexArray<N>()`, bytes as hexadecimal text and back, with upper case and a separator on request (`00:1A:2B`). The `_hex` literal gives a `std::array<std::byte, N>` at compile time; a wrong one does not compile. For digests, keys, MAC addresses and file signatures |
+
+## Example
+
+```cpp
+#include <NVLib/Encoding/Encoding.hpp>
+
+#include <array>
+#include <cstddef>
+#include <print>
+
+using NVLib::Encoding::Literals::operator""_hex;
+
+int main()
+{
+    // Bytes as hexadecimal text, and back.
+    constexpr std::array kMac = {std::byte{0x00}, std::byte{0x1A}, std::byte{0x2B}, std::byte{0x3C}, std::byte{0x4D}, std::byte{0x5E}};
+    std::println("{}", NVLib::Encoding::toHex(kMac, {.uppercase = true, .separator = ":"}));   // 00:1A:2B:3C:4D:5E
+    std::println("{}", NVLib::Encoding::fromHex("DEADbeef").has_value());                      // true
+
+    // Bytes known at compile time: the signature of every PNG file.
+    constexpr auto kPngSignature = "89504e470d0a1a0a"_hex;
+    std::println("{} bytes", kPngSignature.size());   // 8 bytes
+
+    // Base64, for an HTTP header or a URL.
+    std::println("Basic {}", NVLib::Encoding::toBase64("Aladdin:open sesame"));                           // Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==
+    std::println("{}", NVLib::Encoding::toBase64(kPngSignature, NVLib::Encoding::Base64Alphabet::Url));   // iVBORw0KGgo
+
+    // Strict decoding: a line break or non-zero trailing bits are refused.
+    std::println("{}", NVLib::Encoding::fromBase64("Zm9v\n").has_value());   // false
+    std::println("{}", NVLib::Encoding::fromBase64("Zh==").has_value());     // false
+}
+```
+
+> [!WARNING]
+> Not constant-time: for secrets, use the import functions of the Crypto module, which decode in constant time.
+
+More in [`examples/`](examples) · [All the modules](../../README.md#-modules)
