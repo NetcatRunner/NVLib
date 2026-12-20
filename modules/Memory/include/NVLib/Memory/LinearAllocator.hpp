@@ -2,6 +2,9 @@
 /// @brief Memory::LinearAllocator: allocations in the caller's buffer, freed all at once or back to a marker.
 #pragma once
 
+#include <NVLib/Memory/ArenaObject.hpp>
+#include <NVLib/Memory/detail/Sanitizer.hpp>
+
 #include <algorithm>
 #include <bit>
 #include <cassert>
@@ -15,34 +18,7 @@
 #include <type_traits>
 #include <utility>
 
-#if defined(__SANITIZE_ADDRESS__)
-#  include <sanitizer/asan_interface.h>
-#endif
-
 namespace NVLib::Memory {
-
-    /// A type that an arena can forget: its destructor does nothing.
-    template <typename T>
-    concept ArenaObject = std::is_trivially_destructible_v<T> && !std::is_reference_v<T>;
-
-    namespace detail {
-
-        /// Marks `bytes` as freed for AddressSanitizer; does nothing without it.
-        inline void poison([[maybe_unused]] std::span<const std::byte> bytes) noexcept
-        {
-#if defined(__SANITIZE_ADDRESS__)
-            __asan_poison_memory_region(bytes.data(), bytes.size());
-#endif
-        }
-
-        /// Marks `bytes` as usable again for AddressSanitizer; does nothing without it.
-        inline void unpoison([[maybe_unused]] std::span<const std::byte> bytes) noexcept
-        {
-#if defined(__SANITIZE_ADDRESS__)
-            __asan_unpoison_memory_region(bytes.data(), bytes.size());
-#endif
-        }
-    }
 
     /// Hands out the caller's buffer piece by piece, in constant time, and frees it all at once, without touching the heap:
     /// for an audio callback, an embedded target, the temporary arrays of a hot loop.

@@ -86,7 +86,6 @@ static_assert(!std::is_copy_assignable_v<Allocator> && !std::is_move_assignable_
 static_assert(sizeof(Allocator) == 3 * sizeof(std::size_t));
 static_assert(std::is_trivially_copyable_v<Allocator::Marker> && !std::is_default_constructible_v<Allocator::Marker>);
 static_assert(!std::is_constructible_v<Allocator::Marker, std::size_t>);
-static_assert(Memory::ArenaObject<Point> && !Memory::ArenaObject<std::string> && !Memory::ArenaObject<int&>);
 static_assert(Creatable<int> && Creatable<Point, int, int> && Creatable<Celsius, int> && !Creatable<Celsius>);
 static_assert(!Creatable<std::string> && !Creatable<std::string, const char*> && !Creatable<int&>);
 static_assert(ArrayCreatable<int> && ArrayCreatable<Point> && !ArrayCreatable<Celsius> && !ArrayCreatable<std::string>);

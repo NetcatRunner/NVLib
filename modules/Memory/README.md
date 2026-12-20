@@ -13,7 +13,10 @@ Allocators for code that cannot afford the general one: an audio callback, a gam
 
 | Header | What it gives |
 |---|---|
+| `<NVLib/Memory/Arena.hpp>` | `Arena`, memory freed all at once, in blocks that grow and that `reset()` keeps: from the second frame on, the same work allocates nothing. `rewind()` to a marker, `ArenaScope` for the temporary memory of a scope. For the objects of a frame, a request or a parsed file |
+| `<NVLib/Memory/ArenaObject.hpp>` | `ArenaObject`, the types an arena can forget, whose destructor does nothing: those that `create()` and `createArray()` accept. To check a type of your own where it is declared |
 | `<NVLib/Memory/LinearAllocator.hpp>` | `LinearAllocator`, allocations in the caller's buffer, freed all at once or back to a marker, without touching the heap; `nullptr` when full. For audio callbacks, embedded targets and the temporary arrays of a hot loop |
+| `<NVLib/Memory/Literals.hpp>` | `64_KiB`, `4_MiB`, `1_GiB`: sizes in powers of two, as `std::size_t`; a size that does not fit does not compile |
 
 ## Example
 
@@ -24,12 +27,21 @@ Allocators for code that cannot afford the general one: an audio callback, a gam
 #include <cstddef>
 #include <print>
 
+using NVLib::Memory::Literals::operator""_KiB;
+
 int main()
 {
+    // The memory of a frame, freed at each frame: its blocks stay, and the next frames allocate nothing.
+    NVLib::Memory::Arena frame{64_KiB};
+    for (int index = 0; index < 3; ++index) {
+        frame.reset();
+        const auto particles = frame.createArray<float>(1000);
+        std::println("{} particles, {} bytes reserved", particles.size(), frame.reserved());   // 1000 particles, 65536 bytes reserved
+    }
+
+    // Temporary arrays in the caller's buffer, without touching the heap.
     alignas(std::max_align_t) std::array<std::byte, 1024> storage{};
     NVLib::Memory::LinearAllocator scratch{storage};
-
-    // Temporary arrays, without touching the heap.
     if (const auto samples = scratch.createArray<float>(128))
         std::println("{} samples, {} bytes used", samples->size(), scratch.used());   // 128 samples, 512 bytes used
 
