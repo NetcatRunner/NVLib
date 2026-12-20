@@ -3,6 +3,7 @@
 #pragma once
 
 #include <NVLib/Core/Core.hpp>
+#include <NVLib/Encoding/Encoding.hpp>
 #include <NVLib/FileSystem/FileSystem.hpp>
 #include <NVLib/Hash/Hash.hpp>
 #include <NVLib/Maths/Maths.hpp>
