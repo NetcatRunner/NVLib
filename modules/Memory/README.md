@@ -1,6 +1,6 @@
 # 🧠 NVLib::Memory
 
-Allocators for code that cannot afford the general one: an audio callback, a game frame, a request, a parser. Memory is freed all at once, without locks, and under AddressSanitizer a read of freed memory stops the program. They complete `std::pmr`, and never wrap what it already gives.
+Allocators for code that cannot afford the general one: an audio callback, a game frame, a request, a parser, objects created and destroyed all the time. Memory is freed all at once or recycled, without locks, and under AddressSanitizer a read of freed memory stops the program. They complete `std::pmr`, and never wrap what it already gives.
 
 | | |
 |---|---|
@@ -17,6 +17,7 @@ Allocators for code that cannot afford the general one: an audio callback, a gam
 | `<NVLib/Memory/ArenaObject.hpp>` | `ArenaObject`, the types an arena can forget, whose destructor does nothing: those that `create()` and `createArray()` accept. To check a type of your own where it is declared |
 | `<NVLib/Memory/LinearAllocator.hpp>` | `LinearAllocator`, allocations in the caller's buffer, freed all at once or back to a marker, without touching the heap; `nullptr` when full. For audio callbacks, embedded targets and the temporary arrays of a hot loop |
 | `<NVLib/Memory/Literals.hpp>` | `64_KiB`, `4_MiB`, `1_GiB`: sizes in powers of two, as `std::size_t`; a size that does not fit does not compile |
+| `<NVLib/Memory/Pool.hpp>` | `Pool<T>`, objects of one type created and destroyed in any order, in constant time, at addresses that never move: a destroyed object leaves its slot to the next, and the pool grows by chunks. Any type, with its destructor; `makeUnique()` gives a `std::unique_ptr` that gives the object back. For particles, tree nodes, connections, jobs |
 
 ## Example
 
@@ -26,6 +27,7 @@ Allocators for code that cannot afford the general one: an audio callback, a gam
 #include <array>
 #include <cstddef>
 #include <print>
+#include <string>
 
 using NVLib::Memory::Literals::operator""_KiB;
 
@@ -51,6 +53,11 @@ int main()
     // Everything is freed at once.
     scratch.reset();
     std::println("{} bytes used", scratch.used());   // 0 bytes used
+
+    // Objects of one type, recycled: a destroyed object leaves its slot to the next one.
+    NVLib::Memory::Pool<std::string> names;
+    const auto name = names.makeUnique("player");
+    std::println("{}: {} of {} slots", *name, names.size(), names.capacity());   // player: 1 of 64 slots
 }
 ```
 
