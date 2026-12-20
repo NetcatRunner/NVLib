@@ -51,6 +51,7 @@ Born from the need to stop rewriting the same boilerplate code across different 
 | 🖥️ [System](modules/System/README.md) | `NVLib::System` | Core, String | Platform of the build, environment variables, path of the executable, folders of the user, CPU, memory, host and terminal information |
 | 🗂️ [FileSystem](modules/FileSystem/README.md) | `NVLib::FileSystem` | Core, String | Whole files in one call, atomic writes, folders, glob patterns, memory-mapped files, locks shared by processes, temporary directories and files |
 | 🧩 [Utility](modules/Utility/README.md) | `NVLib::Utility` | Core | Typed flags over an `enum class`, bit manipulation, named bit fields packed in one integer, alignment, strong types, scope guards; header-only |
+| 🧠 [Memory](modules/Memory/README.md) | `NVLib::Memory` | Core | Allocations in the caller's buffer, freed all at once or back to a marker, with freed memory caught by AddressSanitizer; header-only |
 | 📦 All | `NVLib::NVLib` | every module | Links every module; `<NVLib/NVLib.hpp>` includes them all |
 
 A module brings its dependencies with it: linking `NVLib::String` also links `NVLib::Hash` and `NVLib::Core`. Include one header (`<NVLib/String/Split.hpp>`), a module's header (`<NVLib/String/String.hpp>`), or `<NVLib/NVLib.hpp>` for everything.

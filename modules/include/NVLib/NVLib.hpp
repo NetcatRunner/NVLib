@@ -6,6 +6,7 @@
 #include <NVLib/FileSystem/FileSystem.hpp>
 #include <NVLib/Hash/Hash.hpp>
 #include <NVLib/Maths/Maths.hpp>
+#include <NVLib/Memory/Memory.hpp>
 #include <NVLib/String/String.hpp>
 #include <NVLib/System/System.hpp>
 #include <NVLib/Utility/Utility.hpp>
