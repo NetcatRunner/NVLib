@@ -11,3 +11,4 @@
 #include <NVLib/String/String.hpp>
 #include <NVLib/System/System.hpp>
 #include <NVLib/Utility/Utility.hpp>
+#include <NVLib/Uuid/Uuid.hpp>
