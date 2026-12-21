@@ -4,6 +4,7 @@
 
 #include <NVLib/Encoding/Base64.hpp>
 #include <NVLib/Encoding/Hex.hpp>
+#include <NVLib/Encoding/Url.hpp>
 
 /// @namespace NVLib::Encoding
-/// Bytes as text, and back: hexadecimal and Base64, decoded strictly, `constexpr`, without locale.
+/// Bytes as text, and back: hexadecimal, Base64 and URLs, decoded strictly, `constexpr`, without locale.
