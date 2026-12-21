@@ -1,6 +1,6 @@
 # 🔣 NVLib::Encoding
 
-Bytes as text, and back: a digest or a key in hexadecimal, a MAC address, binary data in JSON, an HTTP Basic header, a token in a URL. Decoding is strict: what the specification does not allow is refused, never guessed. Everything is `constexpr`, without locale.
+Bytes as text, and back: a digest or a key in hexadecimal, a MAC address, binary data in JSON, an HTTP Basic header, a search in a URL. Decoding is strict: what the specification does not allow is refused, never guessed. Everything is `constexpr`, without locale.
 
 | | |
 |---|---|
@@ -15,6 +15,7 @@ Bytes as text, and back: a digest or a key in hexadecimal, a MAC address, binary
 |---|---|
 | `<NVLib/Encoding/Base64.hpp>` | `toBase64()` and `fromBase64()`, the Base64 of RFC 4648: the standard alphabet with padding, or the URL-safe one without (`Base64Alphabet::Url`). Decoding refuses the other alphabet, whitespace, a wrong padding and non-zero trailing bits. For JSON, HTTP headers and tokens |
 | `<NVLib/Encoding/Hex.hpp>` | `toHex()`, `fromHex()` and `fromHexArray<N>()`, bytes as hexadecimal text and back, with upper case and a separator on request (`00:1A:2B`). The `_hex` literal gives a `std::array<std::byte, N>` at compile time; a wrong one does not compile. For digests, keys, MAC addresses and file signatures |
+| `<NVLib/Encoding/Url.hpp>` | `encodeUrl()` and `decodeUrl()`, the percent-encoding of RFC 3986 for one part of a URL, or the one of HTML forms, where a space is `+` (`UrlEncoding::Form`). `buildQuery()` and `parseQuery()`, the query of a URL from its `QueryParameter`s, and back. For searches, links and HTTP servers |
 
 ## Example
 
@@ -24,6 +25,7 @@ Bytes as text, and back: a digest or a key in hexadecimal, a MAC address, binary
 #include <array>
 #include <cstddef>
 #include <print>
+#include <vector>
 
 using NVLib::Encoding::Literals::operator""_hex;
 
@@ -42,6 +44,10 @@ int main()
     std::println("Basic {}", NVLib::Encoding::toBase64("Aladdin:open sesame"));                           // Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==
     std::println("{}", NVLib::Encoding::toBase64(kPngSignature, NVLib::Encoding::Base64Alphabet::Url));   // iVBORw0KGgo
 
+    // The query of a URL: the '&' of a value does not start another parameter.
+    const std::vector<NVLib::Encoding::QueryParameter> search = {{"q", "rock & roll"}, {"page", "2"}};
+    std::println("/search?{}", NVLib::Encoding::buildQuery(search));   // /search?q=rock+%26+roll&page=2
+
     // Strict decoding: a line break or non-zero trailing bits are refused.
     std::println("{}", NVLib::Encoding::fromBase64("Zm9v\n").has_value());   // false
     std::println("{}", NVLib::Encoding::fromBase64("Zh==").has_value());     // false
@@ -49,6 +55,8 @@ int main()
 ```
 
 > [!WARNING]
-> Not constant-time: for secrets, use the import functions of the Crypto module, which decode in constant time.
+> The hexadecimal and Base64 functions are not constant-time: never use them on keys or passwords, the Crypto module imports those in constant time.
+>
+> `decodeUrl()` and `parseQuery()` can return anything (`%00`, `../`, invalid UTF-8): check the result before using it as a path.
 
 More in [`examples/`](examples) · [All the modules](../../README.md#-modules)
