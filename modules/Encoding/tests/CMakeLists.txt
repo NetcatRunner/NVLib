@@ -1,4 +1,5 @@
 add_executable(NVLibEncodingTests
+    Base32Tests.cpp
     Base64Tests.cpp
     HexTests.cpp
     UrlTests.cpp
