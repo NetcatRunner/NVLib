@@ -51,6 +51,10 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `NVLib::Uuid::generateV7()`, in `<NVLib/Uuid/V7.hpp>`: an identifier that starts with its date (version 7), so that new rows go to the end of the index of a database; of now, or of a `Timestamp`, `generateV7(row.date)`.
 - `NVLib::Uuid::V7Generator`, in `<NVLib/Uuid/V7.hpp>`: version 7 identifiers that strictly increase, even within one millisecond or when the clock goes back (`ids.next()`), by the counter of RFC 9562 §6.2. The caller owns it, one per thread or per table: no global state, no lock.
 - `NVLib::Uuid::timestamp()`, in `<NVLib/Uuid/V7.hpp>`: the date of a version 7 identifier, at compile time or at run time; `std::nullopt` for another version.
+- The Unicode module, `NVLib::Unicode`: text in UTF-8, by code point, read strictly, `constexpr`, without locale. Header-only.
+- `NVLib::Unicode::decodeUtf8()`, in `<NVLib/Unicode/CodePoint.hpp>`: the first code point of a text and its number of bytes (`DecodedCodePoint`), to walk over it. Strict, as RFC 3629: an overlong form (`C0 AF` for `/`), a surrogate, a value beyond `U+10FFFF`, a continuation byte alone or a cut sequence is `std::nullopt`, and nothing is read past the end.
+- `NVLib::Unicode::appendUtf8()` and `toUtf8()`, in `<NVLib/Unicode/CodePoint.hpp>`: a code point in UTF-8, at the end of a string (`appendUtf8(result, 0x00E9)`) or as a new one, without allocating; `false` or `std::nullopt` for a surrogate or a value beyond `U+10FFFF`.
+- `NVLib::Unicode::isScalarValue()`, `utf8Size()` and `kReplacementCharacter`, in `<NVLib/Unicode/CodePoint.hpp>`: whether text may contain a code point, its number of bytes in UTF-8, and `U+FFFD`, what replaces an invalid sequence.
 
 ## [0.5.0] - 2026-12-15
 
