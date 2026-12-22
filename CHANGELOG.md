@@ -48,6 +48,9 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - The `_uuid` literal of `NVLib::Uuid::Literals`, in `<NVLib/Uuid/Type.hpp>`: an identifier read at compile time, for the types of assets, plugins and tests; a wrong literal does not compile.
 - `std::format` and `std::print` for `NVLib::Uuid::Uuid`, in `<NVLib/Uuid/Format.hpp>`: without allocating, with the format spec of a string (`{:>40}`).
 - `NVLib::Uuid::generateV4()`, in `<NVLib/Uuid/V4.hpp>`: a random identifier (version 4), from the randomness of the system at each call, without hidden state; or from a generator of the caller, `generateV4(generator)`, faster in large numbers and with the same identifiers on every machine for the same seed. The `RandomWords` concept refuses a generator that does not give full words of 32 or 64 bits, such as `std::minstd_rand`.
+- `NVLib::Uuid::generateV7()`, in `<NVLib/Uuid/V7.hpp>`: an identifier that starts with its date (version 7), so that new rows go to the end of the index of a database; of now, or of a `Timestamp`, `generateV7(row.date)`.
+- `NVLib::Uuid::V7Generator`, in `<NVLib/Uuid/V7.hpp>`: version 7 identifiers that strictly increase, even within one millisecond or when the clock goes back (`ids.next()`), by the counter of RFC 9562 §6.2. The caller owns it, one per thread or per table: no global state, no lock.
+- `NVLib::Uuid::timestamp()`, in `<NVLib/Uuid/V7.hpp>`: the date of a version 7 identifier, at compile time or at run time; `std::nullopt` for another version.
 
 ## [0.5.0] - 2026-12-15
 
