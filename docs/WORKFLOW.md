@@ -125,7 +125,7 @@ Le nom suit le format **`<type>/<module>/<sujet>`**, tout en minuscules, avec de
 
 | `<module>` | Ce qu'il couvre |
 |---|---|
-| `string`, `maths`, `hash`, `system`, `filesystem`, `utility`, `memory`, `encoding`, `uuid`, … | Un module de la lib : son dossier `modules/<Module>/` (headers, sources, tests, exemples, `CMakeLists.txt`, `README.md`) |
+| `string`, `maths`, `hash`, `system`, `filesystem`, `utility`, `memory`, `encoding`, `uuid`, `unicode`, … | Un module de la lib : son dossier `modules/<Module>/` (headers, sources, tests, exemples, `CMakeLists.txt`, `README.md`) |
 | `core` | Le module Core (`Version`), dont dépend chaque module |
 | `cmake` | Le `CMakeLists.txt` racine, `modules/CMakeLists.txt` (la liste des modules), `cmake/`, `CMakePresets.json`, `vcpkg.json` |
 | `github` | `.github/` : CI, templates |
