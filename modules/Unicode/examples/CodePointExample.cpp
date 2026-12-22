@@ -25,8 +25,11 @@ int main()
     std::println("{}", Unicode::appendUtf8(city, kHalfOfAPair));   // false
 
     // The code points of a text, to draw the glyph of each.
-    for (std::string_view rest = "aé€😀"; const auto decoded = Unicode::decodeUtf8(rest); rest.remove_prefix(decoded->size))
+    std::string_view rest = "aé€😀";
+    while (const auto decoded = Unicode::decodeUtf8(rest)) {
         std::println("U+{:04X}, size {}", static_cast<std::uint32_t>(decoded->value), decoded->size);
+        rest.remove_prefix(decoded->size);
+    }
     // U+0061, size 1
     // U+00E9, size 2
     // U+20AC, size 3
